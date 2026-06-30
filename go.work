@@ -1,0 +1,8 @@
+go 1.25.1
+
+use (
+	.
+	./backend-services/ledger
+	./backend-services/account
+	./backend-services/libs
+)

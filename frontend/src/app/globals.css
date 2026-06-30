@@ -1,0 +1,247 @@
+/* Import Modern Display Typography */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+
+:root {
+  /* Color Palette (HSL System) */
+  --bg-main: 222 47% 7%;          /* Deep Obsidian / Midnight Blue (#0B0F19) */
+  --bg-card: 223 37% 11%;         /* Dark Charcoal / Glassmorphic Base (#161D30) */
+  --border-muted: 220 20% 20%;    /* Muted Slate borders */
+  --text-primary: 210 40% 98%;    /* Ice White */
+  --text-muted: 215 15% 65%;      /* Slate Silver */
+  
+  /* Financial Ledger Indicator Colors */
+  --color-debit: 343 90% 60%;     /* Vibrant Rose Red (#F43F5E) */
+  --color-credit: 161 84% 43%;    /* Emerald Green (#10B981) */
+  --color-accent: 250 89% 66%;    /* Electric Indigo (#6366F1) */
+  
+  /* Transitions */
+  --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+body {
+  background-color: hsl(var(--bg-main));
+  color: hsl(var(--text-primary));
+  font-family: var(--font-body);
+  margin: 0;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Glassmorphism utility for modern premium financial cards */
+.premium-card {
+  background: linear-gradient(135deg, rgba(22, 29, 48, 0.7) 0%, rgba(22, 29, 48, 0.4) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 16px;
+  padding: 32px;
+  transition: transform var(--transition-smooth), border-color var(--transition-smooth), box-shadow var(--transition-smooth);
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.premium-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(99, 102, 241, 0.4);
+  box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.15);
+}
+
+/* Balance text highlighting for double-entry ledgers */
+.amount-debit {
+  color: hsl(var(--color-debit));
+  font-weight: 600;
+}
+
+.amount-credit {
+  color: hsl(var(--color-credit));
+  font-weight: 600;
+}
+
+.amount-accent {
+  color: hsl(var(--color-accent));
+  font-weight: 600;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #fff 0%, hsl(var(--color-accent)) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Dashboard Elements */
+.dashboard-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.dashboard-subtitle {
+  color: hsl(var(--text-muted));
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.tenant-container {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid hsl(var(--border-muted));
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  font-size: 12px;
+}
+
+.tenant-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tenant-row:not(:last-child) {
+  margin-bottom: 4px;
+}
+
+.tenant-label {
+  color: hsl(var(--text-muted));
+}
+
+.tenant-value-mono {
+  font-family: monospace;
+  color: hsl(var(--text-primary));
+}
+
+.tenant-value-accent {
+  color: hsl(var(--color-accent));
+  font-weight: 500;
+}
+
+.balance-container {
+  margin-bottom: 24px;
+}
+
+.balance-label {
+  font-size: 12px;
+  color: hsl(var(--text-muted));
+  display: block;
+  margin-bottom: 4px;
+}
+
+.balance-value-wrapper {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.balance-value {
+  font-size: 36px;
+  font-weight: 700;
+  font-family: var(--font-display);
+}
+
+.balance-currency {
+  color: hsl(var(--text-muted));
+  font-size: 14px;
+}
+
+.entries-section {
+  margin-top: 16px;
+}
+
+.entries-label {
+  font-size: 12px;
+  color: hsl(var(--text-muted));
+  display: block;
+  margin-bottom: 8px;
+}
+
+.entries-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Journal Entry Lines */
+.entry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.entry-row:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+
+.entry-row-debit {
+  /* flush left */
+}
+
+.entry-row-credit {
+  /* credit indentation for double-entry */
+  padding-left: 24px;
+}
+
+.account-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.account-name {
+  font-weight: 500;
+}
+
+.account-meta {
+  font-size: 12px;
+  color: hsl(var(--text-muted));
+}
+
+.amount-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.amount-debit-increase {
+  color: hsl(var(--color-credit)); /* Asset Increase = Green */
+  font-weight: 600;
+}
+
+.amount-credit-increase {
+  color: hsl(161, 40%, 65%); /* Liability Increase = Green/Neutral (Teal/Silver) */
+  font-weight: 600;
+}
+
+.badge-debit {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: rgba(16, 185, 129, 0.1);
+  color: hsl(var(--color-credit));
+}
+
+.badge-credit {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: hsl(var(--text-muted));
+}
+

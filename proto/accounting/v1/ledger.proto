@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "accounting/v1/core.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+// Service responsible for double-entry ledger records and streaming updates.
+service LedgerService {
+  // Records a new journal entry under strict double-entry balancing validations.
+  rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse);
+
+  // Streams journal entries sequentially to replicate state to read-models (e.g. DuckDB).
+  rpc WatchJournalEntries(WatchJournalEntriesRequest) returns (stream WatchJournalEntriesResponse);
+}
+
+// Request parameters for creating a balanced journal entry.
+message CreateJournalEntryRequest {
+  OrgContext context = 1;
+  JournalEntry entry = 2;
+}
+
+// Response returned upon successful validation and persistence of a journal entry.
+message CreateJournalEntryResponse {
+  JournalEntry entry = 1;
+}
+
+// Request parameters for streaming journal entries.
+message WatchJournalEntriesRequest {
+  OrgContext context = 1;
+  string starting_after_id = 2; // Cursor to resume stream from a given offset (UUID or timestamp representation)
+}
+
+// Stream frame wrapping a single journal entry transaction.
+message WatchJournalEntriesResponse {
+  JournalEntry entry = 1;
+}

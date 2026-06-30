@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+// Precise monetary type preventing float issues
+message Money {
+  int64 amount = 1; // Smallest unit representation (e.g. 1000 for $10.00 with scale 2)
+  string currency = 2; // ISO 4217 code (e.g., "USD", "EUR")
+  int32 scale = 3; // Decimal places (usually 2, but supports high-precision FX)
+}
+
+// Request metadata for tenancy validation
+message OrgContext {
+  string org_id = 1;
+  string user_id = 2;
+  string role = 3;
+}
+
+// Ledger record for double-entry transactions
+message JournalEntry {
+  string id = 1;
+  string org_id = 2;
+  google.protobuf.Timestamp date = 3;
+  string memo = 4;
+  repeated EntryLine lines = 5;
+}
+
+// Single transaction leg
+message EntryLine {
+  string account_id = 1;
+  Money debit = 2; // Unset/zero if credit
+  Money credit = 3; // Unset/zero if debit
+}
+
+// Chart of accounts entry classification
+enum AccountType {
+  ACCOUNT_TYPE_UNSPECIFIED = 0;
+  ACCOUNT_TYPE_ASSET = 1;
+  ACCOUNT_TYPE_LIABILITY = 2;
+  ACCOUNT_TYPE_EQUITY = 3;
+  ACCOUNT_TYPE_REVENUE = 4;
+  ACCOUNT_TYPE_EXPENSE = 5;
+}
+
+// COA Node representation
+message Account {
+  string id = 1;
+  string org_id = 2;
+  string code = 3; // IFRS-based ledger code (e.g., "1000", "2000")
+  string name = 4;
+  AccountType type = 5;
+  string parent_id = 6; // Sub-account hierarchy
+}

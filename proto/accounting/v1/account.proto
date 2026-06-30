@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "accounting/v1/core.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+// Service responsible for Chart of Accounts management and default bootstrapping.
+service AccountService {
+  // Creates a new ledger account.
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+
+  // Retrieves an account by its unique identifier.
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+
+  // Updates mutable account details and structural hierarchical placement.
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse);
+
+  // Removes an account, verifying deletion safeguards are satisfied.
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+
+  // Retrieves all accounts for an organization, optionally filtered by type.
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+
+  // Seeds the standard 13 IFRS accounts template under the tenant organization context.
+  rpc SeedDefaultAccounts(SeedDefaultAccountsRequest) returns (SeedDefaultAccountsResponse);
+}
+
+// Request parameters for creating a new ledger account.
+message CreateAccountRequest {
+  OrgContext context = 1;
+  Account account = 2;
+}
+
+// Response returned upon successful validation and creation of a ledger account.
+message CreateAccountResponse {
+  Account account = 1;
+}
+
+// Request parameters for retrieving an account.
+message GetAccountRequest {
+  OrgContext context = 1;
+  string id = 2;
+}
+
+// Response returned with the requested ledger account details.
+message GetAccountResponse {
+  Account account = 1;
+}
+
+// Request parameters for updating an existing ledger account.
+message UpdateAccountRequest {
+  OrgContext context = 1;
+  Account account = 2;
+}
+
+// Response returned upon successful validation and modification of a ledger account.
+message UpdateAccountResponse {
+  Account account = 1;
+}
+
+// Request parameters for deleting an account.
+message DeleteAccountRequest {
+  OrgContext context = 1;
+  string id = 2;
+}
+
+// Response returned with deletion status.
+message DeleteAccountResponse {
+  bool success = 1;
+}
+
+// Request parameters for listing accounts.
+message ListAccountsRequest {
+  OrgContext context = 1;
+  AccountType type_filter = 2; // Optional, retrieves all types if unspecified
+}
+
+// Response returned containing the list of matching accounts.
+message ListAccountsResponse {
+  repeated Account accounts = 1;
+}
+
+// Request parameters for seeding default accounts under the tenant organization.
+message SeedDefaultAccountsRequest {
+  OrgContext context = 1;
+}
+
+// Response returned containing the list of seeded IFRS accounts.
+message SeedDefaultAccountsResponse {
+  repeated Account seeded_accounts = 1;
+}
