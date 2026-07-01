@@ -21,3 +21,11 @@ require (
 	golang.org/x/tools v0.29.0 // indirect
 	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
 )
+
+require (
+	github.com/mydungeon/self-accounting-microservices v0.0.0
+	google.golang.org/grpc v1.82.0
+	google.golang.org/protobuf v1.36.11
+)
+
+replace github.com/mydungeon/self-accounting-microservices => ../../

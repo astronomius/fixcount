@@ -5,4 +5,5 @@ use (
 	./backend-services/ledger
 	./backend-services/account
 	./backend-services/libs
+	./backend-services/auth
 )

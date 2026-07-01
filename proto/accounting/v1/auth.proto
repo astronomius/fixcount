@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "accounting/v1/core.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+// Service managing identity, tenant registration, and JWT lifecycle.
+service AuthService {
+  // Registers a new user and organization, seeds standard IFRS accounts, and returns a session JWT.
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+
+  // Authenticates credentials and returns a session JWT.
+  rpc Login(LoginRequest) returns (LoginResponse);
+
+  // Switches the tenant organization context and returns a new session JWT if membership is verified.
+  rpc SwitchOrg(SwitchOrgRequest) returns (SwitchOrgResponse);
+
+  // Decodes, validates signature/expiration, and extracts claims from a raw JWT.
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+}
+
+// Request payload for registering a new tenant user and organization.
+message RegisterRequest {
+  string email = 1;
+  string password = 2; // Hashed with bcrypt on the server
+  string org_name = 3;
+}
+
+// Response payload containing session token and identities after registration.
+message RegisterResponse {
+  string token = 1;
+  string user_id = 2;
+  string org_id = 3;
+}
+
+// Request payload for user authentication.
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+// Response payload containing session token.
+message LoginResponse {
+  string token = 1;
+}
+
+// Request payload to switch organizational context.
+message SwitchOrgRequest {
+  OrgContext context = 1; // Existing token context
+  string target_org_id = 2;
+}
+
+// Response payload with a new token scoped to the target organization.
+message SwitchOrgResponse {
+  string token = 1;
+}
+
+// Request payload to validate an active session token.
+message ValidateTokenRequest {
+  string token = 1;
+}
+
+// Response payload containing validation result and active OrgContext claims.
+message ValidateTokenResponse {
+  bool valid = 1;
+  OrgContext context = 2;
+}

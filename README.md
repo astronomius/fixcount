@@ -80,23 +80,21 @@ docker compose up -d
 ### 2. Compile and Verify Backend Codebase
 Generate Protobuf Go bindings and verify backend compilation and unit/integration tests:
 ```bash
-# Run Week 1, 2, & 3 validation scripts
+# Run Week 1, 2, 3, & 4 validation scripts
 ./scripts/validate_week_1.sh
 ./scripts/validate_week_2.sh
 ./scripts/validate_week_3.sh
+./scripts/validate_week_4.sh
 ```
-*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, and DuckDB performance benchmarks).*
+*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, and RLS multi-tenant database isolation checks).*
 
-### 3. Run Frontend Dev Server
-Navigate to the frontend directory and start the Next.js development server:
-```bash
-cd frontend
-npm install
-npm run dev
+### 3. Run the Project:
+
+Simply execute this command from the root of the workspace:
+
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser to view the premium dashboard skeleton card.
-
----
+./scripts/start_dev.sh
+```
 
 ## 🧪 Testing Seams
 
@@ -112,7 +110,7 @@ The project implements automated verification across three testing seams:
 * [x] **Week 1**: Scaffold Option B layout, configure Buf, write shared core Protobuf contracts, and initialize Next.js dashboard visual styles.
 * [x] **Week 2**: Build `ledger-service` validation engine, Docker Postgres database migrations, repository transactions, and DuckDB ingestion benchmarks.
 * [x] **Week 3**: Implement `account-service` for Chart of Accounts CRUD and seeding default IFRS accounts.
-* [ ] **Week 4**: Build `auth-service` JWT validation and multi-tenancy row-level security.
+* [x] **Week 4**: Build `auth-service` JWT validation and multi-tenancy row-level security.
 * [ ] **Week 5-6**: Build `invoice-service` and `expense-service` microservices.
 * [ ] **Week 7**: Build `reporting-service` (materialized DuckDB read model stream).
 * [ ] **Week 8**: Build `api-gateway` REST gateway (`grpc-gateway` annotations).
