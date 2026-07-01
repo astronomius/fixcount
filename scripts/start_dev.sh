@@ -30,6 +30,9 @@ cleanup() {
     if [ -n "$REPORTING_PID" ]; then
         kill "$REPORTING_PID" 2>/dev/null
     fi
+    if [ -n "$GATEWAY_PID" ]; then
+        kill "$GATEWAY_PID" 2>/dev/null
+    fi
     
     # Option: keep database running or stop it
     # docker compose down
@@ -86,10 +89,21 @@ echo "--> Starting Reporting Service (gRPC on port 50056)..."
 go run ./backend-services/reporting/main.go &
 REPORTING_PID=$!
 
-# Give microservices a second to bind to ports
-sleep 2.5
+# 8. Start API Gateway (HTTP Port 8080)
+echo "--> Starting API Gateway (HTTP on port 8080)..."
+export AUTH_SERVICE_ADDR="localhost:50051"
+export ACCOUNT_SERVICE_ADDR="localhost:50052"
+export LEDGER_SERVICE_ADDR="localhost:50053"
+export INVOICE_SERVICE_ADDR="localhost:50054"
+export EXPENSE_SERVICE_ADDR="localhost:50055"
+export REPORTING_SERVICE_ADDR="localhost:50056"
+go run ./backend-services/api-gateway/main.go &
+GATEWAY_PID=$!
 
-# 8. Start Next.js Frontend Dashboard (Port 3000)
+# Give microservices a second to bind to ports
+sleep 3.0
+
+# 9. Start Next.js Frontend Dashboard (Port 3000)
 echo "--> Starting Next.js Frontend Dashboard (http://localhost:3000)..."
 cd frontend
 npm install

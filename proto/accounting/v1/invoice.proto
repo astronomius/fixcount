@@ -3,6 +3,7 @@ syntax = "proto3";
 package accounting.v1;
 
 import "accounting/v1/core.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
@@ -39,11 +40,30 @@ message Invoice {
 }
 
 service InvoiceService {
-  rpc CreateInvoice(CreateInvoiceRequest) returns (CreateInvoiceResponse);
-  rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse);
-  rpc UpdateInvoice(UpdateInvoiceRequest) returns (UpdateInvoiceResponse);
-  rpc PayInvoice(PayInvoiceRequest) returns (PayInvoiceResponse);
-  rpc ListInvoices(ListInvoicesRequest) returns (ListInvoicesResponse);
+  rpc CreateInvoice(CreateInvoiceRequest) returns (CreateInvoiceResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/invoices"
+      body: "invoice"
+    };
+  }
+  rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse) {
+    option (google.api.http) = {get: "/api/v1/invoices/{id}"};
+  }
+  rpc UpdateInvoice(UpdateInvoiceRequest) returns (UpdateInvoiceResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/invoices/{invoice.id}"
+      body: "invoice"
+    };
+  }
+  rpc PayInvoice(PayInvoiceRequest) returns (PayInvoiceResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/invoices/{id}/pay"
+      body: "*"
+    };
+  }
+  rpc ListInvoices(ListInvoicesRequest) returns (ListInvoicesResponse) {
+    option (google.api.http) = {get: "/api/v1/invoices"};
+  }
 }
 
 message CreateInvoiceRequest {

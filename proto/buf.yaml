@@ -1,5 +1,7 @@
 version: v1
 name: buf.build/mydungeon/self-accounting-microservices
+deps:
+  - buf.build/googleapis/googleapis
 lint:
   use:
     - STANDARD

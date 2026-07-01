@@ -1,0 +1,398 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "accounting/v1/reporting.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ReportingService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/reports/balance-sheet": {
+      "get": {
+        "summary": "Retrieves the Balance Sheet snapshot as of a specific point in time.",
+        "operationId": "ReportingService_GetBalanceSheet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBalanceSheetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "balanceDate",
+            "description": "Snapshot date",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "ReportingService"
+        ]
+      }
+    },
+    "/api/v1/reports/income-statement": {
+      "get": {
+        "summary": "Retrieves the Income Statement representing Net Income over a duration.",
+        "operationId": "ReportingService_GetIncomeStatement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetIncomeStatementResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "period.startDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "period.endDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "ReportingService"
+        ]
+      }
+    },
+    "/api/v1/reports/trial-balance": {
+      "get": {
+        "summary": "Retrieves the Trial Balance for a tenant within an optional date range.",
+        "operationId": "ReportingService_GetTrialBalance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTrialBalanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "period.startDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "period.endDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "ReportingService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1AccountType": {
+      "type": "string",
+      "enum": [
+        "ACCOUNT_TYPE_UNSPECIFIED",
+        "ACCOUNT_TYPE_ASSET",
+        "ACCOUNT_TYPE_LIABILITY",
+        "ACCOUNT_TYPE_EQUITY",
+        "ACCOUNT_TYPE_REVENUE",
+        "ACCOUNT_TYPE_EXPENSE"
+      ],
+      "default": "ACCOUNT_TYPE_UNSPECIFIED",
+      "title": "Chart of accounts entry classification"
+    },
+    "v1BalanceSheetReport": {
+      "type": "object",
+      "properties": {
+        "assets": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "liabilities": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "equity": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "netAssets": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Assets - Liabilities"
+        }
+      },
+      "description": "Complete Balance Sheet report with category roots and Net Assets check."
+    },
+    "v1FinancialNode": {
+      "type": "object",
+      "properties": {
+        "accountCode": {
+          "type": "string"
+        },
+        "accountName": {
+          "type": "string"
+        },
+        "balance": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1FinancialNode"
+          }
+        }
+      },
+      "description": "Node element within hierarchical reports."
+    },
+    "v1GetBalanceSheetResponse": {
+      "type": "object",
+      "properties": {
+        "report": {
+          "$ref": "#/definitions/v1BalanceSheetReport"
+        }
+      }
+    },
+    "v1GetIncomeStatementResponse": {
+      "type": "object",
+      "properties": {
+        "report": {
+          "$ref": "#/definitions/v1IncomeStatementReport"
+        }
+      }
+    },
+    "v1GetTrialBalanceResponse": {
+      "type": "object",
+      "properties": {
+        "report": {
+          "$ref": "#/definitions/v1TrialBalanceReport"
+        }
+      }
+    },
+    "v1IncomeStatementReport": {
+      "type": "object",
+      "properties": {
+        "revenue": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "expense": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "netIncome": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Revenue - Expense"
+        }
+      },
+      "description": "Complete Income Statement report mapping Revenues and Expenses."
+    },
+    "v1Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "int64",
+          "title": "Smallest unit representation (e.g. 1000 for $10.00 with scale 2)"
+        },
+        "currency": {
+          "type": "string",
+          "title": "ISO 4217 code (e.g., \"USD\", \"EUR\")"
+        },
+        "scale": {
+          "type": "integer",
+          "format": "int32",
+          "title": "Decimal places (usually 2, but supports high-precision FX)"
+        }
+      },
+      "title": "Precise monetary type preventing float issues"
+    },
+    "v1OrgContext": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "title": "Request metadata for tenancy validation"
+    },
+    "v1ReportPeriod": {
+      "type": "object",
+      "properties": {
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Period definition for date-bounded report queries."
+    },
+    "v1TrialBalanceItem": {
+      "type": "object",
+      "properties": {
+        "accountCode": {
+          "type": "string"
+        },
+        "accountName": {
+          "type": "string"
+        },
+        "accountType": {
+          "$ref": "#/definitions/v1AccountType"
+        },
+        "debitAmount": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "creditAmount": {
+          "$ref": "#/definitions/v1Money"
+        }
+      },
+      "description": "Flat item line inside a Trial Balance report."
+    },
+    "v1TrialBalanceReport": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TrialBalanceItem"
+          }
+        },
+        "totalDebit": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "totalCredit": {
+          "$ref": "#/definitions/v1Money"
+        }
+      },
+      "description": "Complete Trial Balance representation."
+    }
+  }
+}

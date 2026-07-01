@@ -3,6 +3,7 @@ syntax = "proto3";
 package accounting.v1;
 
 import "accounting/v1/core.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
@@ -55,13 +56,19 @@ message IncomeStatementReport {
 // Service defining analytical financial statements generation.
 service ReportingService {
   // Retrieves the Trial Balance for a tenant within an optional date range.
-  rpc GetTrialBalance(GetTrialBalanceRequest) returns (GetTrialBalanceResponse);
+  rpc GetTrialBalance(GetTrialBalanceRequest) returns (GetTrialBalanceResponse) {
+    option (google.api.http) = {get: "/api/v1/reports/trial-balance"};
+  }
 
   // Retrieves the Balance Sheet snapshot as of a specific point in time.
-  rpc GetBalanceSheet(GetBalanceSheetRequest) returns (GetBalanceSheetResponse);
+  rpc GetBalanceSheet(GetBalanceSheetRequest) returns (GetBalanceSheetResponse) {
+    option (google.api.http) = {get: "/api/v1/reports/balance-sheet"};
+  }
 
   // Retrieves the Income Statement representing Net Income over a duration.
-  rpc GetIncomeStatement(GetIncomeStatementRequest) returns (GetIncomeStatementResponse);
+  rpc GetIncomeStatement(GetIncomeStatementRequest) returns (GetIncomeStatementResponse) {
+    option (google.api.http) = {get: "/api/v1/reports/income-statement"};
+  }
 }
 
 message GetTrialBalanceRequest {

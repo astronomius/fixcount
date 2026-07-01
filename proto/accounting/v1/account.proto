@@ -3,28 +3,50 @@ syntax = "proto3";
 package accounting.v1;
 
 import "accounting/v1/core.proto";
+import "google/api/annotations.proto";
 
 option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
 
 // Service responsible for Chart of Accounts management and default bootstrapping.
 service AccountService {
   // Creates a new ledger account.
-  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse);
+  rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/accounts"
+      body: "account"
+    };
+  }
 
   // Retrieves an account by its unique identifier.
-  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse);
+  rpc GetAccount(GetAccountRequest) returns (GetAccountResponse) {
+    option (google.api.http) = {get: "/api/v1/accounts/{id}"};
+  }
 
   // Updates mutable account details and structural hierarchical placement.
-  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse);
+  rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/accounts/{account.id}"
+      body: "account"
+    };
+  }
 
   // Removes an account, verifying deletion safeguards are satisfied.
-  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse);
+  rpc DeleteAccount(DeleteAccountRequest) returns (DeleteAccountResponse) {
+    option (google.api.http) = {delete: "/api/v1/accounts/{id}"};
+  }
 
   // Retrieves all accounts for an organization, optionally filtered by type.
-  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse);
+  rpc ListAccounts(ListAccountsRequest) returns (ListAccountsResponse) {
+    option (google.api.http) = {get: "/api/v1/accounts"};
+  }
 
   // Seeds the standard 13 IFRS accounts template under the tenant organization context.
-  rpc SeedDefaultAccounts(SeedDefaultAccountsRequest) returns (SeedDefaultAccountsResponse);
+  rpc SeedDefaultAccounts(SeedDefaultAccountsRequest) returns (SeedDefaultAccountsResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/accounts/seed"
+      body: "*"
+    };
+  }
 }
 
 // Request parameters for creating a new ledger account.

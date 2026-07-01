@@ -3,6 +3,7 @@ syntax = "proto3";
 package accounting.v1;
 
 import "accounting/v1/core.proto";
+import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
@@ -39,11 +40,30 @@ message Bill {
 }
 
 service ExpenseService {
-  rpc CreateBill(CreateBillRequest) returns (CreateBillResponse);
-  rpc GetBill(GetBillRequest) returns (GetBillResponse);
-  rpc UpdateBill(UpdateBillRequest) returns (UpdateBillResponse);
-  rpc PayBill(PayBillRequest) returns (PayBillResponse);
-  rpc ListBills(ListBillsRequest) returns (ListBillsResponse);
+  rpc CreateBill(CreateBillRequest) returns (CreateBillResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/bills"
+      body: "bill"
+    };
+  }
+  rpc GetBill(GetBillRequest) returns (GetBillResponse) {
+    option (google.api.http) = {get: "/api/v1/bills/{id}"};
+  }
+  rpc UpdateBill(UpdateBillRequest) returns (UpdateBillResponse) {
+    option (google.api.http) = {
+      put: "/api/v1/bills/{bill.id}"
+      body: "bill"
+    };
+  }
+  rpc PayBill(PayBillRequest) returns (PayBillResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/bills/{id}/pay"
+      body: "*"
+    };
+  }
+  rpc ListBills(ListBillsRequest) returns (ListBillsResponse) {
+    option (google.api.http) = {get: "/api/v1/bills"};
+  }
 }
 
 message CreateBillRequest {

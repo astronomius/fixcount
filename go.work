@@ -9,4 +9,5 @@ use (
 	./backend-services/ledger
 	./backend-services/libs
 	./backend-services/reporting
+	./backend-services/api-gateway
 )

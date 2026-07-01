@@ -3,16 +3,24 @@ syntax = "proto3";
 package accounting.v1;
 
 import "accounting/v1/core.proto";
+import "google/api/annotations.proto";
 
 option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
 
 // Service responsible for double-entry ledger records and streaming updates.
 service LedgerService {
   // Records a new journal entry under strict double-entry balancing validations.
-  rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse);
+  rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/ledger/entries"
+      body: "entry"
+    };
+  }
 
   // Streams journal entries sequentially to replicate state to read-models (e.g. DuckDB).
-  rpc WatchJournalEntries(WatchJournalEntriesRequest) returns (stream WatchJournalEntriesResponse);
+  rpc WatchJournalEntries(WatchJournalEntriesRequest) returns (stream WatchJournalEntriesResponse) {
+    option (google.api.http) = {get: "/api/v1/ledger/entries"};
+  }
 }
 
 // Request parameters for creating a balanced journal entry.

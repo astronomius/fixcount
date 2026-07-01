@@ -3,22 +3,43 @@ syntax = "proto3";
 package accounting.v1;
 
 import "accounting/v1/core.proto";
+import "google/api/annotations.proto";
 
 option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
 
 // Service managing identity, tenant registration, and JWT lifecycle.
 service AuthService {
   // Registers a new user and organization, seeds standard IFRS accounts, and returns a session JWT.
-  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/register"
+      body: "*"
+    };
+  }
 
   // Authenticates credentials and returns a session JWT.
-  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Login(LoginRequest) returns (LoginResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/login"
+      body: "*"
+    };
+  }
 
   // Switches the tenant organization context and returns a new session JWT if membership is verified.
-  rpc SwitchOrg(SwitchOrgRequest) returns (SwitchOrgResponse);
+  rpc SwitchOrg(SwitchOrgRequest) returns (SwitchOrgResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/switch-org"
+      body: "*"
+    };
+  }
 
   // Decodes, validates signature/expiration, and extracts claims from a raw JWT.
-  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse);
+  rpc ValidateToken(ValidateTokenRequest) returns (ValidateTokenResponse) {
+    option (google.api.http) = {
+      post: "/api/v1/auth/validate"
+      body: "*"
+    };
+  }
 }
 
 // Request payload for registering a new tenant user and organization.
