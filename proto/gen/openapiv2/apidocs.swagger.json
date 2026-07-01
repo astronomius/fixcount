@@ -1,0 +1,2088 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "accounting/v1/core.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AccountService"
+    },
+    {
+      "name": "AuthService"
+    },
+    {
+      "name": "ExpenseService"
+    },
+    {
+      "name": "InvoiceService"
+    },
+    {
+      "name": "LedgerService"
+    },
+    {
+      "name": "ReportingService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/v1/accounts": {
+      "get": {
+        "summary": "Retrieves all accounts for an organization, optionally filtered by type.",
+        "operationId": "AccountService_ListAccounts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListAccountsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "typeFilter",
+            "description": "Optional, retrieves all types if unspecified",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "ACCOUNT_TYPE_UNSPECIFIED",
+              "ACCOUNT_TYPE_ASSET",
+              "ACCOUNT_TYPE_LIABILITY",
+              "ACCOUNT_TYPE_EQUITY",
+              "ACCOUNT_TYPE_REVENUE",
+              "ACCOUNT_TYPE_EXPENSE"
+            ],
+            "default": "ACCOUNT_TYPE_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "AccountService"
+        ]
+      },
+      "post": {
+        "summary": "Creates a new ledger account.",
+        "operationId": "AccountService_CreateAccount",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateAccountResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1Account"
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AccountService"
+        ]
+      }
+    },
+    "/api/v1/accounts/seed": {
+      "post": {
+        "summary": "Seeds the standard 13 IFRS accounts template under the tenant organization context.",
+        "operationId": "AccountService_SeedDefaultAccounts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SeedDefaultAccountsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Request parameters for seeding default accounts under the tenant organization.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SeedDefaultAccountsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AccountService"
+        ]
+      }
+    },
+    "/api/v1/accounts/{account.id}": {
+      "put": {
+        "summary": "Updates mutable account details and structural hierarchical placement.",
+        "operationId": "AccountService_UpdateAccount",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateAccountResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "account.id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "account",
+            "description": "COA Node representation",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "title": "IFRS-based ledger code (e.g., \"1000\", \"2000\")"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "type": {
+                  "$ref": "#/definitions/v1AccountType"
+                },
+                "parentId": {
+                  "type": "string",
+                  "title": "Sub-account hierarchy"
+                }
+              },
+              "title": "COA Node representation"
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AccountService"
+        ]
+      }
+    },
+    "/api/v1/accounts/{id}": {
+      "get": {
+        "summary": "Retrieves an account by its unique identifier.",
+        "operationId": "AccountService_GetAccount",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetAccountResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AccountService"
+        ]
+      },
+      "delete": {
+        "summary": "Removes an account, verifying deletion safeguards are satisfied.",
+        "operationId": "AccountService_DeleteAccount",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DeleteAccountResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "AccountService"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "summary": "Authenticates credentials and returns a session JWT.",
+        "operationId": "AuthService_Login",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1LoginResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Request payload for user authentication.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LoginRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "summary": "Registers a new user and organization, seeds standard IFRS accounts, and returns a session JWT.",
+        "operationId": "AuthService_Register",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1RegisterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Request payload for registering a new tenant user and organization.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1RegisterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/auth/switch-org": {
+      "post": {
+        "summary": "Switches the tenant organization context and returns a new session JWT if membership is verified.",
+        "operationId": "AuthService_SwitchOrg",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1SwitchOrgResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Request payload to switch organizational context.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1SwitchOrgRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/auth/validate": {
+      "post": {
+        "summary": "Decodes, validates signature/expiration, and extracts claims from a raw JWT.",
+        "operationId": "AuthService_ValidateToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ValidateTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "description": "Request payload to validate an active session token.",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ValidateTokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthService"
+        ]
+      }
+    },
+    "/api/v1/bills": {
+      "get": {
+        "operationId": "ExpenseService_ListBills",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListBillsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "statusFilter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "BILL_STATUS_UNSPECIFIED",
+              "BILL_STATUS_DRAFT",
+              "BILL_STATUS_OPEN",
+              "BILL_STATUS_PAID",
+              "BILL_STATUS_VOID"
+            ],
+            "default": "BILL_STATUS_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "ExpenseService"
+        ]
+      },
+      "post": {
+        "operationId": "ExpenseService_CreateBill",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateBillResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bill",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1Bill"
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ExpenseService"
+        ]
+      }
+    },
+    "/api/v1/bills/{bill.id}": {
+      "put": {
+        "operationId": "ExpenseService_UpdateBill",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateBillResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "bill.id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "bill",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string"
+                },
+                "vendorId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "$ref": "#/definitions/v1Money",
+                  "title": "Sum of lines amount"
+                },
+                "status": {
+                  "$ref": "#/definitions/v1BillStatus"
+                },
+                "billDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "$ref": "#/definitions/v1BillLine"
+                  }
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ExpenseService"
+        ]
+      }
+    },
+    "/api/v1/bills/{id}": {
+      "get": {
+        "operationId": "ExpenseService_GetBill",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBillResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ExpenseService"
+        ]
+      }
+    },
+    "/api/v1/bills/{id}/pay": {
+      "post": {
+        "operationId": "ExpenseService_PayBill",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PayBillResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "context": {
+                  "$ref": "#/definitions/v1OrgContext"
+                },
+                "paymentAmount": {
+                  "$ref": "#/definitions/v1Money"
+                },
+                "paymentDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cashAccountId": {
+                  "type": "string",
+                  "title": "Optional custom cash account (defaults to \"1000\")"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "ExpenseService"
+        ]
+      }
+    },
+    "/api/v1/invoices": {
+      "get": {
+        "operationId": "InvoiceService_ListInvoices",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ListInvoicesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "statusFilter",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "enum": [
+              "INVOICE_STATUS_UNSPECIFIED",
+              "INVOICE_STATUS_DRAFT",
+              "INVOICE_STATUS_ISSUED",
+              "INVOICE_STATUS_PAID",
+              "INVOICE_STATUS_VOID"
+            ],
+            "default": "INVOICE_STATUS_UNSPECIFIED"
+          }
+        ],
+        "tags": [
+          "InvoiceService"
+        ]
+      },
+      "post": {
+        "operationId": "InvoiceService_CreateInvoice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateInvoiceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "invoice",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1Invoice"
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InvoiceService"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}": {
+      "get": {
+        "operationId": "InvoiceService_GetInvoice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetInvoiceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InvoiceService"
+        ]
+      }
+    },
+    "/api/v1/invoices/{id}/pay": {
+      "post": {
+        "operationId": "InvoiceService_PayInvoice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1PayInvoiceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "context": {
+                  "$ref": "#/definitions/v1OrgContext"
+                },
+                "paymentAmount": {
+                  "$ref": "#/definitions/v1Money"
+                },
+                "paymentDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "cashAccountId": {
+                  "type": "string",
+                  "title": "Optional custom cash account (defaults to \"1000\")"
+                }
+              }
+            }
+          }
+        ],
+        "tags": [
+          "InvoiceService"
+        ]
+      }
+    },
+    "/api/v1/invoices/{invoice.id}": {
+      "put": {
+        "operationId": "InvoiceService_UpdateInvoice",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateInvoiceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "invoice.id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "invoice",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "orgId": {
+                  "type": "string"
+                },
+                "customerId": {
+                  "type": "string"
+                },
+                "amount": {
+                  "$ref": "#/definitions/v1Money",
+                  "title": "Sum of lines amount"
+                },
+                "status": {
+                  "$ref": "#/definitions/v1InvoiceStatus"
+                },
+                "issueDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "dueDate": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "$ref": "#/definitions/v1InvoiceLine"
+                  }
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "updatedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "InvoiceService"
+        ]
+      }
+    },
+    "/api/v1/ledger/entries": {
+      "get": {
+        "summary": "Streams journal entries sequentially to replicate state to read-models (e.g. DuckDB).",
+        "operationId": "LedgerService_WatchJournalEntries",
+        "responses": {
+          "200": {
+            "description": "A successful response.(streaming responses)",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "$ref": "#/definitions/v1WatchJournalEntriesResponse"
+                },
+                "error": {
+                  "$ref": "#/definitions/rpcStatus"
+                }
+              },
+              "title": "Stream result of v1WatchJournalEntriesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "startingAfterId",
+            "description": "Cursor to resume stream from a given offset (UUID or timestamp representation)",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "LedgerService"
+        ]
+      },
+      "post": {
+        "summary": "Records a new journal entry under strict double-entry balancing validations.",
+        "operationId": "LedgerService_CreateJournalEntry",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreateJournalEntryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "entry",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1JournalEntry"
+            }
+          },
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "LedgerService"
+        ]
+      }
+    },
+    "/api/v1/reports/balance-sheet": {
+      "get": {
+        "summary": "Retrieves the Balance Sheet snapshot as of a specific point in time.",
+        "operationId": "ReportingService_GetBalanceSheet",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetBalanceSheetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "balanceDate",
+            "description": "Snapshot date",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "ReportingService"
+        ]
+      }
+    },
+    "/api/v1/reports/income-statement": {
+      "get": {
+        "summary": "Retrieves the Income Statement representing Net Income over a duration.",
+        "operationId": "ReportingService_GetIncomeStatement",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetIncomeStatementResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "period.startDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "period.endDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "ReportingService"
+        ]
+      }
+    },
+    "/api/v1/reports/trial-balance": {
+      "get": {
+        "summary": "Retrieves the Trial Balance for a tenant within an optional date range.",
+        "operationId": "ReportingService_GetTrialBalance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetTrialBalanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "context.orgId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.userId",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "context.role",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "period.startDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          },
+          {
+            "name": "period.endDate",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "date-time"
+          }
+        ],
+        "tags": [
+          "ReportingService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1Account": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string",
+          "title": "IFRS-based ledger code (e.g., \"1000\", \"2000\")"
+        },
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/definitions/v1AccountType"
+        },
+        "parentId": {
+          "type": "string",
+          "title": "Sub-account hierarchy"
+        }
+      },
+      "title": "COA Node representation"
+    },
+    "v1AccountType": {
+      "type": "string",
+      "enum": [
+        "ACCOUNT_TYPE_UNSPECIFIED",
+        "ACCOUNT_TYPE_ASSET",
+        "ACCOUNT_TYPE_LIABILITY",
+        "ACCOUNT_TYPE_EQUITY",
+        "ACCOUNT_TYPE_REVENUE",
+        "ACCOUNT_TYPE_EXPENSE"
+      ],
+      "default": "ACCOUNT_TYPE_UNSPECIFIED",
+      "title": "Chart of accounts entry classification"
+    },
+    "v1BalanceSheetReport": {
+      "type": "object",
+      "properties": {
+        "assets": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "liabilities": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "equity": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "netAssets": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Assets - Liabilities"
+        }
+      },
+      "description": "Complete Balance Sheet report with category roots and Net Assets check."
+    },
+    "v1Bill": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string"
+        },
+        "vendorId": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Sum of lines amount"
+        },
+        "status": {
+          "$ref": "#/definitions/v1BillStatus"
+        },
+        "billDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1BillLine"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1BillLine": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "billId": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "amount": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Computed as quantity * unit_price"
+        },
+        "accountId": {
+          "type": "string",
+          "title": "Target IFRS expense/asset account ID/code (e.g., \"5200\")"
+        }
+      }
+    },
+    "v1BillStatus": {
+      "type": "string",
+      "enum": [
+        "BILL_STATUS_UNSPECIFIED",
+        "BILL_STATUS_DRAFT",
+        "BILL_STATUS_OPEN",
+        "BILL_STATUS_PAID",
+        "BILL_STATUS_VOID"
+      ],
+      "default": "BILL_STATUS_UNSPECIFIED"
+    },
+    "v1CreateAccountResponse": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/v1Account"
+        }
+      },
+      "description": "Response returned upon successful validation and creation of a ledger account."
+    },
+    "v1CreateBillResponse": {
+      "type": "object",
+      "properties": {
+        "bill": {
+          "$ref": "#/definitions/v1Bill"
+        }
+      }
+    },
+    "v1CreateInvoiceResponse": {
+      "type": "object",
+      "properties": {
+        "invoice": {
+          "$ref": "#/definitions/v1Invoice"
+        }
+      }
+    },
+    "v1CreateJournalEntryResponse": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "$ref": "#/definitions/v1JournalEntry"
+        }
+      },
+      "description": "Response returned upon successful validation and persistence of a journal entry."
+    },
+    "v1DeleteAccountResponse": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        }
+      },
+      "description": "Response returned with deletion status."
+    },
+    "v1EntryLine": {
+      "type": "object",
+      "properties": {
+        "accountId": {
+          "type": "string"
+        },
+        "debit": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Unset/zero if credit"
+        },
+        "credit": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Unset/zero if debit"
+        }
+      },
+      "title": "Single transaction leg"
+    },
+    "v1FinancialNode": {
+      "type": "object",
+      "properties": {
+        "accountCode": {
+          "type": "string"
+        },
+        "accountName": {
+          "type": "string"
+        },
+        "balance": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1FinancialNode"
+          }
+        }
+      },
+      "description": "Node element within hierarchical reports."
+    },
+    "v1GetAccountResponse": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/v1Account"
+        }
+      },
+      "description": "Response returned with the requested ledger account details."
+    },
+    "v1GetBalanceSheetResponse": {
+      "type": "object",
+      "properties": {
+        "report": {
+          "$ref": "#/definitions/v1BalanceSheetReport"
+        }
+      }
+    },
+    "v1GetBillResponse": {
+      "type": "object",
+      "properties": {
+        "bill": {
+          "$ref": "#/definitions/v1Bill"
+        }
+      }
+    },
+    "v1GetIncomeStatementResponse": {
+      "type": "object",
+      "properties": {
+        "report": {
+          "$ref": "#/definitions/v1IncomeStatementReport"
+        }
+      }
+    },
+    "v1GetInvoiceResponse": {
+      "type": "object",
+      "properties": {
+        "invoice": {
+          "$ref": "#/definitions/v1Invoice"
+        }
+      }
+    },
+    "v1GetTrialBalanceResponse": {
+      "type": "object",
+      "properties": {
+        "report": {
+          "$ref": "#/definitions/v1TrialBalanceReport"
+        }
+      }
+    },
+    "v1IncomeStatementReport": {
+      "type": "object",
+      "properties": {
+        "revenue": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "expense": {
+          "$ref": "#/definitions/v1FinancialNode"
+        },
+        "netIncome": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Revenue - Expense"
+        }
+      },
+      "description": "Complete Income Statement report mapping Revenues and Expenses."
+    },
+    "v1Invoice": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string"
+        },
+        "customerId": {
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Sum of lines amount"
+        },
+        "status": {
+          "$ref": "#/definitions/v1InvoiceStatus"
+        },
+        "issueDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "dueDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1InvoiceLine"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1InvoiceLine": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "invoiceId": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number",
+          "format": "double"
+        },
+        "unitPrice": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "amount": {
+          "$ref": "#/definitions/v1Money",
+          "title": "Computed as quantity * unit_price"
+        },
+        "accountId": {
+          "type": "string",
+          "title": "Target IFRS revenue account ID/code (e.g., \"4000\")"
+        }
+      }
+    },
+    "v1InvoiceStatus": {
+      "type": "string",
+      "enum": [
+        "INVOICE_STATUS_UNSPECIFIED",
+        "INVOICE_STATUS_DRAFT",
+        "INVOICE_STATUS_ISSUED",
+        "INVOICE_STATUS_PAID",
+        "INVOICE_STATUS_VOID"
+      ],
+      "default": "INVOICE_STATUS_UNSPECIFIED"
+    },
+    "v1JournalEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "memo": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1EntryLine"
+          }
+        }
+      },
+      "title": "Ledger record for double-entry transactions"
+    },
+    "v1ListAccountsResponse": {
+      "type": "object",
+      "properties": {
+        "accounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Account"
+          }
+        }
+      },
+      "description": "Response returned containing the list of matching accounts."
+    },
+    "v1ListBillsResponse": {
+      "type": "object",
+      "properties": {
+        "bills": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Bill"
+          }
+        }
+      }
+    },
+    "v1ListInvoicesResponse": {
+      "type": "object",
+      "properties": {
+        "invoices": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Invoice"
+          }
+        }
+      }
+    },
+    "v1LoginRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string"
+        }
+      },
+      "description": "Request payload for user authentication."
+    },
+    "v1LoginResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        }
+      },
+      "description": "Response payload containing session token."
+    },
+    "v1Money": {
+      "type": "object",
+      "properties": {
+        "amount": {
+          "type": "string",
+          "format": "int64",
+          "title": "Smallest unit representation (e.g. 1000 for $10.00 with scale 2)"
+        },
+        "currency": {
+          "type": "string",
+          "title": "ISO 4217 code (e.g., \"USD\", \"EUR\")"
+        },
+        "scale": {
+          "type": "integer",
+          "format": "int32",
+          "title": "Decimal places (usually 2, but supports high-precision FX)"
+        }
+      },
+      "title": "Precise monetary type preventing float issues"
+    },
+    "v1OrgContext": {
+      "type": "object",
+      "properties": {
+        "orgId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "title": "Request metadata for tenancy validation"
+    },
+    "v1PayBillResponse": {
+      "type": "object",
+      "properties": {
+        "bill": {
+          "$ref": "#/definitions/v1Bill"
+        },
+        "journalEntryId": {
+          "type": "string"
+        }
+      }
+    },
+    "v1PayInvoiceResponse": {
+      "type": "object",
+      "properties": {
+        "invoice": {
+          "$ref": "#/definitions/v1Invoice"
+        },
+        "journalEntryId": {
+          "type": "string"
+        }
+      }
+    },
+    "v1RegisterRequest": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "title": "Hashed with bcrypt on the server"
+        },
+        "orgName": {
+          "type": "string"
+        }
+      },
+      "description": "Request payload for registering a new tenant user and organization."
+    },
+    "v1RegisterResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "orgId": {
+          "type": "string"
+        }
+      },
+      "description": "Response payload containing session token and identities after registration."
+    },
+    "v1ReportPeriod": {
+      "type": "object",
+      "properties": {
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "description": "Period definition for date-bounded report queries."
+    },
+    "v1SeedDefaultAccountsRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/v1OrgContext"
+        }
+      },
+      "description": "Request parameters for seeding default accounts under the tenant organization."
+    },
+    "v1SeedDefaultAccountsResponse": {
+      "type": "object",
+      "properties": {
+        "seededAccounts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Account"
+          }
+        }
+      },
+      "description": "Response returned containing the list of seeded IFRS accounts."
+    },
+    "v1SwitchOrgRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/v1OrgContext",
+          "title": "Existing token context"
+        },
+        "targetOrgId": {
+          "type": "string"
+        }
+      },
+      "description": "Request payload to switch organizational context."
+    },
+    "v1SwitchOrgResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        }
+      },
+      "description": "Response payload with a new token scoped to the target organization."
+    },
+    "v1TrialBalanceItem": {
+      "type": "object",
+      "properties": {
+        "accountCode": {
+          "type": "string"
+        },
+        "accountName": {
+          "type": "string"
+        },
+        "accountType": {
+          "$ref": "#/definitions/v1AccountType"
+        },
+        "debitAmount": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "creditAmount": {
+          "$ref": "#/definitions/v1Money"
+        }
+      },
+      "description": "Flat item line inside a Trial Balance report."
+    },
+    "v1TrialBalanceReport": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1TrialBalanceItem"
+          }
+        },
+        "totalDebit": {
+          "$ref": "#/definitions/v1Money"
+        },
+        "totalCredit": {
+          "$ref": "#/definitions/v1Money"
+        }
+      },
+      "description": "Complete Trial Balance representation."
+    },
+    "v1UpdateAccountResponse": {
+      "type": "object",
+      "properties": {
+        "account": {
+          "$ref": "#/definitions/v1Account"
+        }
+      },
+      "description": "Response returned upon successful validation and modification of a ledger account."
+    },
+    "v1UpdateBillResponse": {
+      "type": "object",
+      "properties": {
+        "bill": {
+          "$ref": "#/definitions/v1Bill"
+        }
+      }
+    },
+    "v1UpdateInvoiceResponse": {
+      "type": "object",
+      "properties": {
+        "invoice": {
+          "$ref": "#/definitions/v1Invoice"
+        }
+      }
+    },
+    "v1ValidateTokenRequest": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        }
+      },
+      "description": "Request payload to validate an active session token."
+    },
+    "v1ValidateTokenResponse": {
+      "type": "object",
+      "properties": {
+        "valid": {
+          "type": "boolean"
+        },
+        "context": {
+          "$ref": "#/definitions/v1OrgContext"
+        }
+      },
+      "description": "Response payload containing validation result and active OrgContext claims."
+    },
+    "v1WatchJournalEntriesResponse": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "$ref": "#/definitions/v1JournalEntry"
+        }
+      },
+      "description": "Stream frame wrapping a single journal entry transaction."
+    }
+  }
+}

@@ -90,7 +90,7 @@ func run() error {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Content-Type", "application/json")
 		// The path is relative to the working directory when executed
-		http.ServeFile(w, r, "../../proto/gen/openapiv2/accounting/v1/apidocs.swagger.json")
+		http.ServeFile(w, r, "../../proto/gen/openapiv2/apidocs.swagger.json")
 	})
 
 	log.Println("API Gateway listening on HTTP port :8080")
