@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "accounting/v1/core.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+enum InvoiceStatus {
+  INVOICE_STATUS_UNSPECIFIED = 0;
+  INVOICE_STATUS_DRAFT = 1;
+  INVOICE_STATUS_ISSUED = 2;
+  INVOICE_STATUS_PAID = 3;
+  INVOICE_STATUS_VOID = 4;
+}
+
+message InvoiceLine {
+  string id = 1;
+  string invoice_id = 2;
+  string description = 3;
+  double quantity = 4;
+  Money unit_price = 5;
+  Money amount = 6; // Computed as quantity * unit_price
+  string account_id = 7; // Target IFRS revenue account ID/code (e.g., "4000")
+}
+
+message Invoice {
+  string id = 1;
+  string org_id = 2;
+  string customer_id = 3;
+  Money amount = 4; // Sum of lines amount
+  InvoiceStatus status = 5;
+  google.protobuf.Timestamp issue_date = 6;
+  google.protobuf.Timestamp due_date = 7;
+  repeated InvoiceLine lines = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+service InvoiceService {
+  rpc CreateInvoice(CreateInvoiceRequest) returns (CreateInvoiceResponse);
+  rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse);
+  rpc UpdateInvoice(UpdateInvoiceRequest) returns (UpdateInvoiceResponse);
+  rpc PayInvoice(PayInvoiceRequest) returns (PayInvoiceResponse);
+  rpc ListInvoices(ListInvoicesRequest) returns (ListInvoicesResponse);
+}
+
+message CreateInvoiceRequest {
+  OrgContext context = 1;
+  Invoice invoice = 2;
+}
+
+message CreateInvoiceResponse {
+  Invoice invoice = 1;
+}
+
+message GetInvoiceRequest {
+  OrgContext context = 1;
+  string id = 2;
+}
+
+message GetInvoiceResponse {
+  Invoice invoice = 1;
+}
+
+message UpdateInvoiceRequest {
+  OrgContext context = 1;
+  Invoice invoice = 2;
+}
+
+message UpdateInvoiceResponse {
+  Invoice invoice = 1;
+}
+
+message PayInvoiceRequest {
+  OrgContext context = 1;
+  string id = 2;
+  Money payment_amount = 3;
+  google.protobuf.Timestamp payment_date = 4;
+  string cash_account_id = 5; // Optional custom cash account (defaults to "1000")
+}
+
+message PayInvoiceResponse {
+  Invoice invoice = 1;
+  string journal_entry_id = 2;
+}
+
+message ListInvoicesRequest {
+  OrgContext context = 1;
+  InvoiceStatus status_filter = 2;
+}
+
+message ListInvoicesResponse {
+  repeated Invoice invoices = 1;
+}

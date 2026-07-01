@@ -12,11 +12,20 @@ cleanup() {
     echo "============================================="
     
     # Kill background jobs
+    if [ -n "$AUTH_PID" ]; then
+        kill "$AUTH_PID" 2>/dev/null
+    fi
     if [ -n "$LEDGER_PID" ]; then
         kill "$LEDGER_PID" 2>/dev/null
     fi
     if [ -n "$ACCOUNT_PID" ]; then
         kill "$ACCOUNT_PID" 2>/dev/null
+    fi
+    if [ -n "$INVOICE_PID" ]; then
+        kill "$INVOICE_PID" 2>/dev/null
+    fi
+    if [ -n "$EXPENSE_PID" ]; then
+        kill "$EXPENSE_PID" 2>/dev/null
     fi
     
     # Option: keep database running or stop it
@@ -40,9 +49,11 @@ until docker exec self_accounting_postgres pg_isready -U ledger_svc_user -d acco
 done
 echo "✅ Database is healthy."
 
-# 2. Run migrations
-echo "--> Running ledger migrations..."
-# In future weeks, migrations can run here. Integration tests run them automatically for now.
+# 2. Start Auth Service (gRPC Port 50050)
+echo "--> Starting Auth Service (gRPC on port 50050)..."
+export JWT_SECRET="super-secure-jwt-signing-key-secret-change-me"
+go run ./backend-services/auth/main.go &
+AUTH_PID=$!
 
 # 3. Start Ledger Service (gRPC Port 50051)
 echo "--> Starting Ledger Service (gRPC on port 50051)..."
@@ -54,10 +65,20 @@ echo "--> Starting Account Service (gRPC on port 50052)..."
 go run ./backend-services/account/main.go &
 ACCOUNT_PID=$!
 
-# Give microservices a second to bind to ports
-sleep 1.5
+# 5. Start Invoice Service (gRPC Port 50053)
+echo "--> Starting Invoice Service (gRPC on port 50053)..."
+go run ./backend-services/invoice/main.go &
+INVOICE_PID=$!
 
-# 5. Start Next.js Frontend Dashboard (Port 3000)
+# 6. Start Expense Service (gRPC Port 50054)
+echo "--> Starting Expense Service (gRPC on port 50054)..."
+go run ./backend-services/expense/main.go &
+EXPENSE_PID=$!
+
+# Give microservices a second to bind to ports
+sleep 2.0
+
+# 7. Start Next.js Frontend Dashboard (Port 3000)
 echo "--> Starting Next.js Frontend Dashboard (http://localhost:3000)..."
 cd frontend
 npm install

@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "accounting/v1/core.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+enum BillStatus {
+  BILL_STATUS_UNSPECIFIED = 0;
+  BILL_STATUS_DRAFT = 1;
+  BILL_STATUS_OPEN = 2;
+  BILL_STATUS_PAID = 3;
+  BILL_STATUS_VOID = 4;
+}
+
+message BillLine {
+  string id = 1;
+  string bill_id = 2;
+  string description = 3;
+  double quantity = 4;
+  Money unit_price = 5;
+  Money amount = 6; // Computed as quantity * unit_price
+  string account_id = 7; // Target IFRS expense/asset account ID/code (e.g., "5200")
+}
+
+message Bill {
+  string id = 1;
+  string org_id = 2;
+  string vendor_id = 3;
+  Money amount = 4; // Sum of lines amount
+  BillStatus status = 5;
+  google.protobuf.Timestamp bill_date = 6;
+  google.protobuf.Timestamp due_date = 7;
+  repeated BillLine lines = 8;
+  google.protobuf.Timestamp created_at = 9;
+  google.protobuf.Timestamp updated_at = 10;
+}
+
+service ExpenseService {
+  rpc CreateBill(CreateBillRequest) returns (CreateBillResponse);
+  rpc GetBill(GetBillRequest) returns (GetBillResponse);
+  rpc UpdateBill(UpdateBillRequest) returns (UpdateBillResponse);
+  rpc PayBill(PayBillRequest) returns (PayBillResponse);
+  rpc ListBills(ListBillsRequest) returns (ListBillsResponse);
+}
+
+message CreateBillRequest {
+  OrgContext context = 1;
+  Bill bill = 2;
+}
+
+message CreateBillResponse {
+  Bill bill = 1;
+}
+
+message GetBillRequest {
+  OrgContext context = 1;
+  string id = 2;
+}
+
+message GetBillResponse {
+  Bill bill = 1;
+}
+
+message UpdateBillRequest {
+  OrgContext context = 1;
+  Bill bill = 2;
+}
+
+message UpdateBillResponse {
+  Bill bill = 1;
+}
+
+message PayBillRequest {
+  OrgContext context = 1;
+  string id = 2;
+  Money payment_amount = 3;
+  google.protobuf.Timestamp payment_date = 4;
+  string cash_account_id = 5; // Optional custom cash account (defaults to "1000")
+}
+
+message PayBillResponse {
+  Bill bill = 1;
+  string journal_entry_id = 2;
+}
+
+message ListBillsRequest {
+  OrgContext context = 1;
+  BillStatus status_filter = 2;
+}
+
+message ListBillsResponse {
+  repeated Bill bills = 1;
+}

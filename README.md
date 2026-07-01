@@ -80,13 +80,14 @@ docker compose up -d
 ### 2. Compile and Verify Backend Codebase
 Generate Protobuf Go bindings and verify backend compilation and unit/integration tests:
 ```bash
-# Run Week 1, 2, 3, & 4 validation scripts
+# Run Week 1, 2, 3, 4, & 5-6 validation scripts
 ./scripts/validate_week_1.sh
 ./scripts/validate_week_2.sh
 ./scripts/validate_week_3.sh
 ./scripts/validate_week_4.sh
+./scripts/validate_week_5_6.sh
 ```
-*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, and RLS multi-tenant database isolation checks).*
+*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, RLS multi-tenant database isolation, and synchronous gRPC ledger integrations).*
 
 ### 3. Run the Project:
 
@@ -111,7 +112,7 @@ The project implements automated verification across three testing seams:
 * [x] **Week 2**: Build `ledger-service` validation engine, Docker Postgres database migrations, repository transactions, and DuckDB ingestion benchmarks.
 * [x] **Week 3**: Implement `account-service` for Chart of Accounts CRUD and seeding default IFRS accounts.
 * [x] **Week 4**: Build `auth-service` JWT validation and multi-tenancy row-level security.
-* [ ] **Week 5-6**: Build `invoice-service` and `expense-service` microservices.
+* [x] **Week 5-6**: Build `invoice-service` and `expense-service` microservices.
 * [ ] **Week 7**: Build `reporting-service` (materialized DuckDB read model stream).
 * [ ] **Week 8**: Build `api-gateway` REST gateway (`grpc-gateway` annotations).
 * [ ] **Week 9**: Implement dashboard components in the Next.js frontend UI.

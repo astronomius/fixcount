@@ -6,4 +6,7 @@ use (
 	./backend-services/account
 	./backend-services/libs
 	./backend-services/auth
+	./backend-services/invoice
+	./backend-services/expense
 )
+
