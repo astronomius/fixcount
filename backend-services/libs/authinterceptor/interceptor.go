@@ -2,6 +2,7 @@ package authinterceptor
 
 import (
 	"context"
+	"os"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -116,6 +117,17 @@ func (a *AuthInterceptor) validateTokenFromMetadata(ctx context.Context) (*pb.Or
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
 		return nil, status.Error(codes.Unauthenticated, "missing request metadata")
+	}
+
+	serviceToken := os.Getenv("SERVICE_TOKEN")
+	if serviceToken != "" {
+		tokens := md.Get("x-service-token")
+		if len(tokens) > 0 && tokens[0] == serviceToken {
+			return &pb.OrgContext{
+				OrgId: "",
+				Role:  "service",
+			}, nil
+		}
 	}
 
 	authHeaders := md.Get("authorization")

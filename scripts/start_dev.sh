@@ -27,6 +27,9 @@ cleanup() {
     if [ -n "$EXPENSE_PID" ]; then
         kill "$EXPENSE_PID" 2>/dev/null
     fi
+    if [ -n "$REPORTING_PID" ]; then
+        kill "$REPORTING_PID" 2>/dev/null
+    fi
     
     # Option: keep database running or stop it
     # docker compose down
@@ -37,6 +40,10 @@ cleanup() {
 echo "============================================="
 echo "Starting Next-Gen Accounting Platform..."
 echo "============================================="
+
+# Export shared secrets for service authorization and JWT signature validation
+export JWT_SECRET="super-secure-jwt-signing-key-secret-change-me"
+export SERVICE_TOKEN="preshared-service-replications-token-auth"
 
 # 1. Start PostgreSQL
 echo "--> Starting local PostgreSQL database via Docker..."
@@ -51,7 +58,6 @@ echo "✅ Database is healthy."
 
 # 2. Start Auth Service (gRPC Port 50050)
 echo "--> Starting Auth Service (gRPC on port 50050)..."
-export JWT_SECRET="super-secure-jwt-signing-key-secret-change-me"
 go run ./backend-services/auth/main.go &
 AUTH_PID=$!
 
@@ -75,10 +81,15 @@ echo "--> Starting Expense Service (gRPC on port 50054)..."
 go run ./backend-services/expense/main.go &
 EXPENSE_PID=$!
 
-# Give microservices a second to bind to ports
-sleep 2.0
+# 7. Start Reporting Service (gRPC Port 50056)
+echo "--> Starting Reporting Service (gRPC on port 50056)..."
+go run ./backend-services/reporting/main.go &
+REPORTING_PID=$!
 
-# 7. Start Next.js Frontend Dashboard (Port 3000)
+# Give microservices a second to bind to ports
+sleep 2.5
+
+# 8. Start Next.js Frontend Dashboard (Port 3000)
 echo "--> Starting Next.js Frontend Dashboard (http://localhost:3000)..."
 cd frontend
 npm install

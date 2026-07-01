@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package accounting.v1;
+
+import "accounting/v1/core.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+
+// Period definition for date-bounded report queries.
+message ReportPeriod {
+  google.protobuf.Timestamp start_date = 1;
+  google.protobuf.Timestamp end_date = 2;
+}
+
+// Flat item line inside a Trial Balance report.
+message TrialBalanceItem {
+  string account_code = 1;
+  string account_name = 2;
+  AccountType account_type = 3;
+  Money debit_amount = 4;
+  Money credit_amount = 5;
+}
+
+// Complete Trial Balance representation.
+message TrialBalanceReport {
+  repeated TrialBalanceItem items = 1;
+  Money total_debit = 2;
+  Money total_credit = 3;
+}
+
+// Node element within hierarchical reports.
+message FinancialNode {
+  string account_code = 1;
+  string account_name = 2;
+  Money balance = 3;
+  repeated FinancialNode children = 4;
+}
+
+// Complete Balance Sheet report with category roots and Net Assets check.
+message BalanceSheetReport {
+  FinancialNode assets = 1;
+  FinancialNode liabilities = 2;
+  FinancialNode equity = 3;
+  Money net_assets = 4; // Assets - Liabilities
+}
+
+// Complete Income Statement report mapping Revenues and Expenses.
+message IncomeStatementReport {
+  FinancialNode revenue = 1;
+  FinancialNode expense = 2;
+  Money net_income = 3; // Revenue - Expense
+}
+
+// Service defining analytical financial statements generation.
+service ReportingService {
+  // Retrieves the Trial Balance for a tenant within an optional date range.
+  rpc GetTrialBalance(GetTrialBalanceRequest) returns (GetTrialBalanceResponse);
+
+  // Retrieves the Balance Sheet snapshot as of a specific point in time.
+  rpc GetBalanceSheet(GetBalanceSheetRequest) returns (GetBalanceSheetResponse);
+
+  // Retrieves the Income Statement representing Net Income over a duration.
+  rpc GetIncomeStatement(GetIncomeStatementRequest) returns (GetIncomeStatementResponse);
+}
+
+message GetTrialBalanceRequest {
+  OrgContext context = 1;
+  ReportPeriod period = 2; // Optional date range
+}
+
+message GetTrialBalanceResponse {
+  TrialBalanceReport report = 1;
+}
+
+message GetBalanceSheetRequest {
+  OrgContext context = 1;
+  google.protobuf.Timestamp balance_date = 2; // Snapshot date
+}
+
+message GetBalanceSheetResponse {
+  BalanceSheetReport report = 1;
+}
+
+message GetIncomeStatementRequest {
+  OrgContext context = 1;
+  ReportPeriod period = 2;
+}
+
+message GetIncomeStatementResponse {
+  IncomeStatementReport report = 1;
+}

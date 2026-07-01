@@ -80,14 +80,15 @@ docker compose up -d
 ### 2. Compile and Verify Backend Codebase
 Generate Protobuf Go bindings and verify backend compilation and unit/integration tests:
 ```bash
-# Run Week 1, 2, 3, 4, & 5-6 validation scripts
+# Run Week 1, 2, 3, 4, 5-6, & 7 validation scripts
 ./scripts/validate_week_1.sh
 ./scripts/validate_week_2.sh
 ./scripts/validate_week_3.sh
 ./scripts/validate_week_4.sh
 ./scripts/validate_week_5_6.sh
+./scripts/validate_week_7.sh
 ```
-*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, RLS multi-tenant database isolation, and synchronous gRPC ledger integrations).*
+*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, RLS multi-tenant database isolation, synchronous gRPC ledger integrations, and DuckDB analytical materialized reports).*
 
 ### 3. Run the Project:
 
@@ -113,7 +114,7 @@ The project implements automated verification across three testing seams:
 * [x] **Week 3**: Implement `account-service` for Chart of Accounts CRUD and seeding default IFRS accounts.
 * [x] **Week 4**: Build `auth-service` JWT validation and multi-tenancy row-level security.
 * [x] **Week 5-6**: Build `invoice-service` and `expense-service` microservices.
-* [ ] **Week 7**: Build `reporting-service` (materialized DuckDB read model stream).
+* [x] **Week 7**: Build `reporting-service` (materialized DuckDB read model stream).
 * [ ] **Week 8**: Build `api-gateway` REST gateway (`grpc-gateway` annotations).
 * [ ] **Week 9**: Implement dashboard components in the Next.js frontend UI.
 * [ ] **Week 10**: End-to-end integration and demonstration environment validation.
