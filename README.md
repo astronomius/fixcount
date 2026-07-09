@@ -80,7 +80,7 @@ docker compose up -d
 ### 2. Compile and Verify Backend Codebase
 Generate Protobuf Go bindings and verify backend compilation and unit/integration tests:
 ```bash
-# Run Week 1, 2, 3, 4, 5-6, 7 & 8 validation scripts
+# Run Week 1, 2, 3, 4, 5-6, 7, 8 & 9 validation scripts
 ./scripts/validate_week_1.sh
 ./scripts/validate_week_2.sh
 ./scripts/validate_week_3.sh
@@ -88,8 +88,9 @@ Generate Protobuf Go bindings and verify backend compilation and unit/integratio
 ./scripts/validate_week_5_6.sh
 ./scripts/validate_week_7.sh
 ./scripts/validate_week_8.sh
+./scripts/validate_week_9.sh
 ```
-*The verification scripts automatically install buf dependencies via npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, RLS multi-tenant database isolation, synchronous gRPC ledger integrations, and DuckDB analytical materialized reports).*
+*The verification scripts automatically install buf dependencies via BSR/npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, RLS multi-tenant database isolation, synchronous gRPC ledger integrations, DuckDB analytical materialized reports, HTTP REST api-gateway proxies, and compiled Next.js dashboard optimization).*
 
 ### 3. Run the Project:
 
@@ -117,5 +118,5 @@ The project implements automated verification across three testing seams:
 * [x] **Week 5-6**: Build `invoice-service` and `expense-service` microservices.
 * [x] **Week 7**: Build `reporting-service` (materialized DuckDB read model stream).
 * [x] **Week 8**: Build `api-gateway` REST gateway (`grpc-gateway` annotations).
-* [ ] **Week 9**: Implement dashboard components in the Next.js frontend UI.
+* [x] **Week 9**: Implement dashboard components in the Next.js frontend UI.
 * [ ] **Week 10**: End-to-end integration and demonstration environment validation.
