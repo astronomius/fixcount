@@ -156,6 +156,19 @@ services:
       reporting-service:
         condition: service_started
 
+  frontend:
+    build:
+      context: ./frontend
+    container_name: self_accounting_frontend
+    environment:
+      - PORT=3000
+      - NEXT_PUBLIC_API_URL=http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      api-gateway:
+        condition: service_started
+
 volumes:
   pgdata:
     driver: local
