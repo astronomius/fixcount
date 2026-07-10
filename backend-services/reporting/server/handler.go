@@ -32,27 +32,22 @@ func NewReportingServer(db *sql.DB, engine domain.TreeRollupEngine, accountCl pb
 }
 
 func (s *ReportingServer) syncAccounts(ctx context.Context, orgCtx *pb.OrgContext) error {
-	resp, err := s.accountCl.ListAccounts(ctx, &pb.ListAccountsRequest{Context: orgCtx})
+	resp, err := s.accountCl.ListAccounts(authinterceptor.ForwardMetadata(ctx), &pb.ListAccountsRequest{Context: orgCtx})
 	if err != nil {
 		return fmt.Errorf("failed to list accounts: %w", err)
 	}
+	log.Printf("syncAccounts: orgCtx.OrgId=%s, fetched %d accounts", orgCtx.OrgId, len(resp.GetAccounts()))
 
-	tx, err := s.db.BeginTx(ctx, nil)
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-
-	_, err = tx.ExecContext(ctx, "DELETE FROM accounts WHERE org_id = ?", orgCtx.OrgId)
+	_, err = s.db.ExecContext(ctx, "DELETE FROM accounts WHERE org_id = ?", orgCtx.OrgId)
 	if err != nil {
 		return err
 	}
 
 	if len(resp.GetAccounts()) == 0 {
-		return tx.Commit()
+		return nil
 	}
 
-	stmt, err := tx.PrepareContext(ctx, "INSERT INTO accounts (id, org_id, code, name, type, parent_id) VALUES (?, ?, ?, ?, ?, ?)")
+	stmt, err := s.db.PrepareContext(ctx, "INSERT OR REPLACE INTO accounts (id, org_id, code, name, type, parent_id) VALUES (?, ?, ?, ?, ?, ?)")
 	if err != nil {
 		return err
 	}
@@ -65,13 +60,14 @@ func (s *ReportingServer) syncAccounts(ctx context.Context, orgCtx *pb.OrgContex
 		} else {
 			parentID = nil
 		}
+		log.Printf("syncAccounts LOOP: inserting account ID=%s, code=%s, orgID=%s", acc.Id, acc.Code, acc.OrgId)
 		_, err = stmt.ExecContext(ctx, acc.Id, acc.OrgId, acc.Code, acc.Name, int(acc.Type), parentID)
 		if err != nil {
 			return err
 		}
 	}
 
-	return tx.Commit()
+	return nil
 }
 
 func (s *ReportingServer) GetTrialBalance(ctx context.Context, req *pb.GetTrialBalanceRequest) (*pb.GetTrialBalanceResponse, error) {
@@ -91,6 +87,7 @@ func (s *ReportingServer) GetTrialBalance(ctx context.Context, req *pb.GetTrialB
 		log.Printf("GetTrialBalance failed to sync accounts: %v", err)
 		return nil, status.Error(codes.Internal, "failed to sync accounts")
 	}
+
 
 	var args []interface{}
 	subQuery := `
@@ -190,6 +187,7 @@ func (s *ReportingServer) GetBalanceSheet(ctx context.Context, req *pb.GetBalanc
 		return nil, status.Error(codes.Internal, "failed to sync accounts")
 	}
 
+
 	var args []interface{}
 	subQuery := `
 		SELECT el.account_id, el.debit_units, el.credit_units, el.currency, el.debit_scale
@@ -262,6 +260,8 @@ func (s *ReportingServer) GetBalanceSheet(ctx context.Context, req *pb.GetBalanc
 	} else {
 		asOf = time.Now()
 	}
+
+
 
 	report, err := s.rollupEngine.BuildBalanceSheet(balances, asOf)
 	if err != nil {

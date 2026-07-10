@@ -92,6 +92,46 @@ func run() error {
 		// The path is relative to the working directory when executed
 		http.ServeFile(w, r, "../../proto/gen/openapiv2/apidocs.swagger.json")
 	})
+	httpMux.HandleFunc("/swagger/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html")
+		html := `<!DOCTYPE html>
+		<html lang="en">
+		<head>
+			<meta charset="UTF-8">
+			<title>Antigravity API Swagger UI</title>
+			<link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css" />
+			<style>
+				html { box-sizing: border-box; overflow: -moz-scrollbars-vertical; overflow-y: scroll; }
+				*, *:before, *:after { box-sizing: inherit; }
+				body { margin: 0; background: #fafafa; }
+			</style>
+		</head>
+		<body>
+			<div id="swagger-ui"></div>
+			<script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js" charset="UTF-8"></script>
+			<script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-standalone-preset.js" charset="UTF-8"></script>
+			<script>
+				window.onload = function() {
+					const ui = SwaggerUIBundle({
+						url: "/swagger.json",
+						dom_id: '#swagger-ui',
+						deepLinking: true,
+						presets: [
+							SwaggerUIBundle.presets.apis,
+							SwaggerUIStandalonePreset
+						],
+						plugins: [
+							SwaggerUIBundle.plugins.DownloadUrl
+						],
+						layout: "StandaloneLayout"
+					});
+					window.ui = ui;
+				};
+			</script>
+		</body>
+		</html>`
+		fmt.Fprint(w, html)
+	})
 
 	log.Println("API Gateway listening on HTTP port :8080")
 	return http.ListenAndServe(":8080", httpMux)

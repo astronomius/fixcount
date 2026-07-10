@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
@@ -12,6 +10,7 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ledger_svc_user -d accounting_ledger"]
       interval: 5s
@@ -19,6 +18,143 @@ services:
       retries: 5
       start_period: 5s
     restart: unless-stopped
+
+  auth-service:
+    build:
+      context: .
+      target: auth-service
+    container_name: auth_service
+    environment:
+      DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      SERVICE_TOKEN: preshared-service-replications-token-auth
+      ACCOUNT_SERVICE_ADDR: account-service:50052
+    ports:
+      - "50051:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  account-service:
+    build:
+      context: .
+      target: account-service
+    container_name: account_service
+    environment:
+      DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      SERVICE_TOKEN: preshared-service-replications-token-auth
+      AUTH_SERVICE_ADDR: auth-service:50051
+    ports:
+      - "50052:50052"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ledger-service:
+    build:
+      context: .
+      target: ledger-service
+    container_name: ledger_service
+    environment:
+      DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      SERVICE_TOKEN: preshared-service-replications-token-auth
+      AUTH_SERVICE_ADDR: auth-service:50051
+    ports:
+      - "50053:50053"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  invoice-service:
+    build:
+      context: .
+      target: invoice-service
+    container_name: invoice_service
+    environment:
+      DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      SERVICE_TOKEN: preshared-service-replications-token-auth
+      LEDGER_SERVICE_ADDR: ledger-service:50053
+      AUTH_SERVICE_ADDR: auth-service:50051
+    ports:
+      - "50054:50054"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ledger-service:
+        condition: service_started
+
+  expense-service:
+    build:
+      context: .
+      target: expense-service
+    container_name: expense_service
+    environment:
+      DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      SERVICE_TOKEN: preshared-service-replications-token-auth
+      LEDGER_SERVICE_ADDR: ledger-service:50053
+      AUTH_SERVICE_ADDR: auth-service:50051
+    ports:
+      - "50055:50055"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ledger-service:
+        condition: service_started
+
+  reporting-service:
+    build:
+      context: .
+      target: reporting-service
+    container_name: reporting_service
+    environment:
+      DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      SERVICE_TOKEN: preshared-service-replications-token-auth
+      LEDGER_SERVICE_ADDR: ledger-service:50053
+      ACCOUNT_SERVICE_ADDR: account-service:50052
+      AUTH_SERVICE_ADDR: auth-service:50051
+    ports:
+      - "50056:50056"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ledger-service:
+        condition: service_started
+      account-service:
+        condition: service_started
+
+  api-gateway:
+    build:
+      context: .
+      target: api-gateway
+    container_name: api_gateway
+    environment:
+      JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
+      AUTH_SERVICE_ADDR: auth-service:50051
+      ACCOUNT_SERVICE_ADDR: account-service:50052
+      LEDGER_SERVICE_ADDR: ledger-service:50053
+      INVOICE_SERVICE_ADDR: invoice-service:50054
+      EXPENSE_SERVICE_ADDR: expense-service:50055
+      REPORTING_SERVICE_ADDR: reporting-service:50056
+    ports:
+      - "8080:8080"
+    depends_on:
+      auth-service:
+        condition: service_started
+      account-service:
+        condition: service_started
+      ledger-service:
+        condition: service_started
+      invoice-service:
+        condition: service_started
+      expense-service:
+        condition: service_started
+      reporting-service:
+        condition: service_started
 
 volumes:
   pgdata:

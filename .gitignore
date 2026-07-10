@@ -13,9 +13,10 @@ bin/
 *.out
 *.exe~
 # Ignore compiled binaries at root
-self-accounting-microservices
-ledger
-account
+/self-accounting-microservices
+/ledger
+/account
+
 
 # Node / Next.js
 node_modules/

@@ -2,6 +2,7 @@ package server
 
 import (
 	"context"
+	"database/sql"
 	"fmt"
 	"time"
 
@@ -21,10 +22,26 @@ type LedgerPoster interface {
 
 type GrpcLedgerPoster struct {
 	ledgerClient pb.LedgerServiceClient
+	dbConn       *sql.DB
 }
 
-func NewGrpcLedgerPoster(client pb.LedgerServiceClient) LedgerPoster {
-	return &GrpcLedgerPoster{ledgerClient: client}
+func NewGrpcLedgerPoster(client pb.LedgerServiceClient, dbConn *sql.DB) LedgerPoster {
+	return &GrpcLedgerPoster{
+		ledgerClient: client,
+		dbConn:       dbConn,
+	}
+}
+
+func (p *GrpcLedgerPoster) getAccountIDByCode(ctx context.Context, orgID string, code string) (string, error) {
+	if p.dbConn == nil {
+		return code, nil
+	}
+	var id string
+	err := p.dbConn.QueryRowContext(ctx, "SELECT id FROM accounts WHERE org_id = $1 AND code = $2", orgID, code).Scan(&id)
+	if err != nil {
+		return code, nil // Fallback to code if not found (defensive)
+	}
+	return id, nil
 }
 
 // Helper to extract OrgContext from Go Context and inject it into request
@@ -55,9 +72,14 @@ func (p *GrpcLedgerPoster) PostInvoiceIssuance(ctx context.Context, invoice *pb.
 	// CREDIT: Each Line's account_id (e.g. 4000) -> Line Amount
 	lines := make([]*pb.EntryLine, 0, len(invoice.Lines)+1)
 
+	arID, err := p.getAccountIDByCode(ctx, invoice.OrgId, "1200")
+	if err != nil {
+		return "", err
+	}
+
 	// Debit Leg
 	lines = append(lines, &pb.EntryLine{
-		AccountId: "1200",
+		AccountId: arID,
 		Debit:     invoice.Amount,
 	})
 
@@ -80,7 +102,7 @@ func (p *GrpcLedgerPoster) PostInvoiceIssuance(ctx context.Context, invoice *pb.
 		},
 	}
 
-	_, err = p.ledgerClient.CreateJournalEntry(ctx, req)
+	_, err = p.ledgerClient.CreateJournalEntry(authinterceptor.ForwardMetadata(ctx), req)
 	if err != nil {
 		return "", fmt.Errorf("ledger integration failed: %w", err)
 	}
@@ -102,13 +124,18 @@ func (p *GrpcLedgerPoster) PostInvoicePayment(ctx context.Context, invoice *pb.I
 	// Rule 2: Invoice Payment (ISSUED -> PAID)
 	// DEBIT: cashAccountID -> Payment Amount
 	// CREDIT: 1200 (Accounts Receivable) -> Payment Amount
+	arID, err := p.getAccountIDByCode(ctx, invoice.OrgId, "1200")
+	if err != nil {
+		return "", err
+	}
+
 	lines := []*pb.EntryLine{
 		{
 			AccountId: cashAccountID,
 			Debit:     paymentAmount,
 		},
 		{
-			AccountId: "1200",
+			AccountId: arID,
 			Credit:    paymentAmount,
 		},
 	}
@@ -124,7 +151,7 @@ func (p *GrpcLedgerPoster) PostInvoicePayment(ctx context.Context, invoice *pb.I
 		},
 	}
 
-	_, err = p.ledgerClient.CreateJournalEntry(ctx, req)
+	_, err = p.ledgerClient.CreateJournalEntry(authinterceptor.ForwardMetadata(ctx), req)
 	if err != nil {
 		return "", fmt.Errorf("ledger integration failed: %w", err)
 	}
@@ -153,9 +180,14 @@ func (p *GrpcLedgerPoster) PostBillPosting(ctx context.Context, bill *pb.Bill) (
 		})
 	}
 
+	apID, err := p.getAccountIDByCode(ctx, bill.OrgId, "2000")
+	if err != nil {
+		return "", err
+	}
+
 	// Credit Leg
 	lines = append(lines, &pb.EntryLine{
-		AccountId: "2000",
+		AccountId: apID,
 		Credit:    bill.Amount,
 	})
 
@@ -170,7 +202,7 @@ func (p *GrpcLedgerPoster) PostBillPosting(ctx context.Context, bill *pb.Bill) (
 		},
 	}
 
-	_, err = p.ledgerClient.CreateJournalEntry(ctx, req)
+	_, err = p.ledgerClient.CreateJournalEntry(authinterceptor.ForwardMetadata(ctx), req)
 	if err != nil {
 		return "", fmt.Errorf("ledger integration failed: %w", err)
 	}
@@ -192,9 +224,14 @@ func (p *GrpcLedgerPoster) PostBillPayment(ctx context.Context, bill *pb.Bill, p
 	// Rule 4: Bill Payment (OPEN -> PAID)
 	// DEBIT: 2000 (Accounts Payable) -> Payment Amount
 	// CREDIT: cashAccountID -> Payment Amount
+	apID, err := p.getAccountIDByCode(ctx, bill.OrgId, "2000")
+	if err != nil {
+		return "", err
+	}
+
 	lines := []*pb.EntryLine{
 		{
-			AccountId: "2000",
+			AccountId: apID,
 			Debit:     paymentAmount,
 		},
 		{
@@ -214,7 +251,7 @@ func (p *GrpcLedgerPoster) PostBillPayment(ctx context.Context, bill *pb.Bill, p
 		},
 	}
 
-	_, err = p.ledgerClient.CreateJournalEntry(ctx, req)
+	_, err = p.ledgerClient.CreateJournalEntry(authinterceptor.ForwardMetadata(ctx), req)
 	if err != nil {
 		return "", fmt.Errorf("ledger integration failed: %w", err)
 	}

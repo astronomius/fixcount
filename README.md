@@ -46,20 +46,28 @@ This monorepo layout isolates backend domains, shared logic, schemas, and the fr
 
 ```text
 .
-├── docker-compose.yml          # Root infrastructure setup (PostgreSQL 16)
+├── Dockerfile                  # Multi-target builder compiling all microservices
+├── docker-compose.yml          # Multi-service compose orchestrating Postgres + all 7 services
 ├── go.work                     # Go multi-module workspace
 ├── proto/                      # Shared gRPC Protocol Buffers definitions
 │   ├── buf.yaml                # Buf CLI lint configurations
 │   ├── buf.gen.yaml            # Buf Go/gRPC code generation parameters
 │   └── accounting/v1/          # Financial domain contract files
 ├── backend-services/           # Backend Go Microservices
-│   ├── ledger/                 # Double-entry ledger engine (Postgres persistence)
+│   ├── auth/                   # BCrypt password hashing & JWT tenant generation
 │   ├── account/                # Chart of accounts service
-│   └── libs/                   # Shared libraries (DuckDB benchmark, utilities)
+│   ├── ledger/                 # Double-entry ledger engine (Postgres persistence)
+│   ├── invoice/                # Customer invoice service
+│   ├── expense/                # Vendor bill service
+│   ├── reporting/              # DuckDB materialized read model stream & tree rollups
+│   ├── api-gateway/            # grpc-gateway proxy translating REST/JSON requests
+│   └── libs/                   # Shared libraries (authinterceptor, benchmarks)
 ├── frontend/                   # Next.js Web Dashboard
 │   ├── src/app/globals.css     # Dark Obsidian theme custom design system
 │   └── src/app/page.tsx        # Responsive dashboard layout placeholder
 └── scripts/                    # Workspace validation files
+    ├── seed_demo.go            # Programmatic E2E multi-tenant transactions seeder
+    └── validate_week_10.sh     # Comprehensive E2E system health check runner
 ```
 
 ---
@@ -71,16 +79,32 @@ This monorepo layout isolates backend domains, shared logic, schemas, and the fr
 * Node.js `18.x` or later (with `npm`)
 * Docker & Docker Compose
 
-### 1. Provision Infrastructure
-Start the local PostgreSQL 16 database:
+### 1. Build and Start the Entire Platform in Docker
+To launch the database and all 7 backend services concurrently inside a secure container network:
 ```bash
-docker compose up -d
+docker compose up --build -d
+```
+*Note: The PostgreSQL database container automatically mounts and executes `scripts/init.sql` on startup, running all required schemas and multi-tenant RLS policies.*
+
+### 2. Run the E2E Multi-Tenant Seeder Program
+To programmatically register tenants, seed Charts of Accounts, record transactions, and run report calculations and security boundary checks:
+```bash
+go run scripts/seed_demo.go
 ```
 
-### 2. Compile and Verify Backend Codebase
-Generate Protobuf Go bindings and verify backend compilation and unit/integration tests:
+### 3. Interactive API Exploration (Swagger UI)
+Once the platform is running, open your web browser and navigate to:
+* **Interactive Swagger UI**: [http://localhost:8080/swagger/](http://localhost:8080/swagger/)
+* **Raw Swagger OpenAPI JSON Schema**: [http://localhost:8080/swagger.json](http://localhost:8080/swagger.json)
+
+---
+
+## 🧪 Testing & Verification
+
+### Run the Weekly Verification Suites
+Each week has a dedicated verification shell script that executes formatting, linting, migration tests, and unit/integration test seams:
 ```bash
-# Run Week 1, 2, 3, 4, 5-6, 7, 8 & 9 validation scripts
+# Run validation scripts
 ./scripts/validate_week_1.sh
 ./scripts/validate_week_2.sh
 ./scripts/validate_week_3.sh
@@ -89,23 +113,8 @@ Generate Protobuf Go bindings and verify backend compilation and unit/integratio
 ./scripts/validate_week_7.sh
 ./scripts/validate_week_8.sh
 ./scripts/validate_week_9.sh
+./scripts/validate_week_10.sh
 ```
-*The verification scripts automatically install buf dependencies via BSR/npx, verify code formatting/linting, execute database migrations, and run the backend test suites (validators, ACID transaction boundaries, recursive cycle checks, cryptographic authentication validations, RLS multi-tenant database isolation, synchronous gRPC ledger integrations, DuckDB analytical materialized reports, HTTP REST api-gateway proxies, and compiled Next.js dashboard optimization).*
-
-### 3. Run the Project:
-
-Simply execute this command from the root of the workspace:
-
-```
-./scripts/start_dev.sh
-```
-
-## 🧪 Testing Seams
-
-The project implements automated verification across three testing seams:
-1. **Logic Seam (`go test ./backend-services/ledger/domain/...`)**: Table-driven tests verifying minimum-line constraints, matching tenant contexts, debit/credit matching, and integer overflow checks.
-2. **Database Seam (`go test ./backend-services/ledger/db/...`)**: Integration tests validating PostgreSQL ACID rollbacks (rolling back parent entries if line insertions fail).
-3. **Performance Seam (`go test ./backend-services/libs/duckdb-benchmark/...`)**: Validates that single-tenant aggregation queries over 500,000 synthetic transaction lines execute in `< 100ms` inside the DuckDB engine.
 
 ---
 
@@ -113,10 +122,11 @@ The project implements automated verification across three testing seams:
 
 * [x] **Week 1**: Scaffold Option B layout, configure Buf, write shared core Protobuf contracts, and initialize Next.js dashboard visual styles.
 * [x] **Week 2**: Build `ledger-service` validation engine, Docker Postgres database migrations, repository transactions, and DuckDB ingestion benchmarks.
-* [x] **Week 3**: Implement `account-service` for Chart of Accounts CRUD and seeding default IFRS accounts.
-* [x] **Week 4**: Build `auth-service` JWT validation and multi-tenancy row-level security.
+* [x] **Week 3**: Implement `account-service` Chart of Accounts CRUD and seed default IFRS accounts.
+* [x] **Week 4**: Build `auth-service` JWT validation and multi-tenancy row-level security (RLS).
 * [x] **Week 5-6**: Build `invoice-service` and `expense-service` microservices.
 * [x] **Week 7**: Build `reporting-service` (materialized DuckDB read model stream).
 * [x] **Week 8**: Build `api-gateway` REST gateway (`grpc-gateway` annotations).
 * [x] **Week 9**: Implement dashboard components in the Next.js frontend UI.
-* [ ] **Week 10**: End-to-end integration and demonstration environment validation.
+* [x] **Week 10**: End-to-end integration and demonstration environment validation.
+

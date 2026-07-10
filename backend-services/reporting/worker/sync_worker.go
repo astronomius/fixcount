@@ -198,6 +198,7 @@ func (w *SyncWorker) runSubscription(ctx context.Context) error {
 				return fmt.Errorf("stream recv error: %w", result.err)
 			}
 
+			log.Printf("SyncWorker received entry ID: %s, Org: %s", result.res.GetEntry().GetId(), result.res.GetEntry().GetOrgId())
 			batch = append(batch, result.res.GetEntry())
 			if len(batch) >= w.config.BatchSize {
 				if err := w.AppendBatch(ctx, batch); err != nil {
@@ -218,6 +219,7 @@ func (w *SyncWorker) runSubscription(ctx context.Context) error {
 
 // AppendBatch writes a buffered batch of journal entries and lines within a single database transaction.
 func (w *SyncWorker) AppendBatch(ctx context.Context, entries []*pb.JournalEntry) error {
+	log.Printf("SyncWorker: flushing batch of %d entries to DuckDB", len(entries))
 	if len(entries) == 0 {
 		return nil
 	}

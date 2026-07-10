@@ -3,6 +3,7 @@ package authinterceptor
 import (
 	"context"
 	"os"
+	"reflect"
 	"strings"
 
 	"google.golang.org/grpc"
@@ -77,6 +78,8 @@ func (a *AuthInterceptor) UnaryServerInterceptor() grpc.UnaryServerInterceptor {
 		if err != nil {
 			return nil, err
 		}
+
+		InjectOrgContext(req, orgCtx)
 
 		return handler(ContextWithOrgContext(ctx, orgCtx), req)
 	}
@@ -160,3 +163,40 @@ type wrappedServerStream struct {
 func (w *wrappedServerStream) Context() context.Context {
 	return w.ctx
 }
+
+// InjectOrgContext uses reflection to set the Context field of a request struct if it is empty.
+func InjectOrgContext(req interface{}, orgCtx *pb.OrgContext) {
+	val := reflect.ValueOf(req)
+	if val.Kind() != reflect.Ptr || val.IsNil() {
+		return
+	}
+	elem := val.Elem()
+	if elem.Kind() != reflect.Struct {
+		return
+	}
+	field := elem.FieldByName("Context")
+	if field.IsValid() && field.CanSet() && field.Type() == reflect.TypeOf((*pb.OrgContext)(nil)) {
+		if field.IsNil() {
+			field.Set(reflect.ValueOf(orgCtx))
+		} else {
+			existing, ok := field.Interface().(*pb.OrgContext)
+			if ok && (existing == nil || existing.OrgId == "") {
+				field.Set(reflect.ValueOf(orgCtx))
+			}
+		}
+	}
+}
+
+// ForwardMetadata extracts authorization credentials from incoming metadata and attaches them as outgoing metadata.
+func ForwardMetadata(ctx context.Context) context.Context {
+	md, ok := metadata.FromIncomingContext(ctx)
+	if !ok {
+		return ctx
+	}
+	auths := md.Get("authorization")
+	if len(auths) == 0 {
+		return ctx
+	}
+	return metadata.NewOutgoingContext(ctx, metadata.Pairs("authorization", auths[0]))
+}
+

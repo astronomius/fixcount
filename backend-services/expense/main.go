@@ -52,7 +52,7 @@ func main() {
 	}
 	defer ledgerConn.Close()
 	ledgerClient := pb.NewLedgerServiceClient(ledgerConn)
-	poster := server.NewGrpcLedgerPoster(ledgerClient)
+	poster := server.NewGrpcLedgerPoster(ledgerClient, dbConn)
 
 	authSvcAddr := os.Getenv("AUTH_SERVICE_ADDR")
 	if authSvcAddr == "" {
