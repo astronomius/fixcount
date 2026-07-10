@@ -33,11 +33,6 @@ body {
   margin: 0;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
 }
 
 /* Glassmorphism utility for modern premium financial cards */
@@ -248,17 +243,12 @@ body {
 /* Premium Dashboard Layout Extensions */
 .dashboard-wrapper {
   width: 100%;
-  max-width: 1200px;
-  background: linear-gradient(135deg, rgba(22, 29, 48, 0.8) 0%, rgba(22, 29, 48, 0.5) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
-  box-shadow: 0 12px 48px 0 rgba(0, 0, 0, 0.5);
+  max-width: 100%;
+  min-height: 100vh;
+  background: hsl(var(--bg-main));
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  min-height: 80vh;
 }
 
 .dashboard-header {

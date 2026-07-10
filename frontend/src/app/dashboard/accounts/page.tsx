@@ -2,6 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
+import AccountTree from "@/components/AccountTree";
+import Modal from "@/components/Modal";
 import { apiRequest } from "@/lib/api";
 import { buildAccountTree } from "@/lib/tree";
 import { Account, AccountNode, AccountType } from "@/lib/types";
@@ -20,16 +22,14 @@ export default function AccountsPage() {
   const [newParentId, setNewParentId] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
-  // Collapsed state map: key is account ID, value is boolean (true if collapsed)
-  const [collapsedMap, setCollapsedMap] = useState<{ [id: string]: boolean }>({});
-
   async function loadAccounts() {
     setLoading(true);
     setError("");
     try {
-      const data = await apiRequest<Account[]>("GET", "/api/v1/accounts");
-      setAccounts(data || []);
-      setTree(buildAccountTree(data || []));
+      const resp = await apiRequest<{ accounts: Account[] }>("GET", "/api/v1/accounts");
+      const data = resp?.accounts || [];
+      setAccounts(data);
+      setTree(buildAccountTree(data));
     } catch (err: any) {
       setError(err.message || "Failed to retrieve accounts list.");
     } finally {
@@ -95,52 +95,6 @@ export default function AccountsPage() {
     }
   };
 
-  const toggleCollapse = (id: string) => {
-    setCollapsedMap((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
-
-  // Recursive Tree Node Renderer
-  const renderTreeNode = (node: AccountNode, depth: number = 0) => {
-    const isCollapsed = collapsedMap[node.id];
-    const hasChildren = node.children && node.children.length > 0;
-
-    return (
-      <div key={node.id} className="tree-node-container" style={{ margin: "2px 0" }}>
-        <div className="tree-node" style={{ paddingLeft: `${depth * 16}px` }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-            {hasChildren ? (
-              <span className="tree-toggle" onClick={() => toggleCollapse(node.id)}>
-                {isCollapsed ? "▶" : "▼"}
-              </span>
-            ) : (
-              <span style={{ width: "18px", display: "inline-block" }}></span>
-            )}
-            <span style={{ fontFamily: "monospace", color: "hsl(var(--text-muted))" }}>
-              [{node.code}]
-            </span>
-            <span style={{ fontWeight: 500 }}>{node.name}</span>
-            <span className={`badge-${node.type.toLowerCase().replace("account_type_", "")}`} style={{ fontSize: "10px", padding: "2px 6px", borderRadius: "4px", backgroundColor: "rgba(255,255,255,0.05)", marginLeft: "8px" }}>
-              {node.type.replace("ACCOUNT_TYPE_", "")}
-            </span>
-          </div>
-
-          <button onClick={() => handleDeleteAccount(node.id)} className="btn btn-danger btn-sm" style={{ padding: "2px 6px", fontSize: "10px" }}>
-            Delete
-          </button>
-        </div>
-
-        {hasChildren && !isCollapsed && (
-          <div className="tree-node-wrapper">
-            {node.children.map((child) => renderTreeNode(child, depth + 1))}
-          </div>
-        )}
-      </div>
-    );
-  };
-
   return (
     <Layout>
       <div style={{ maxWidth: "900px" }}>
@@ -171,83 +125,76 @@ export default function AccountsPage() {
             </button>
           </div>
         ) : (
-          <div className="report-card">
-            {tree.map((root) => renderTreeNode(root, 0))}
-          </div>
+          <AccountTree tree={tree} onDeleteAccount={handleDeleteAccount} />
         )}
 
         {/* Create Account Modal */}
-        {showCreateModal && (
-          <div className="modal-overlay">
-            <div className="modal-container">
-              <div className="modal-header">
-                <h3 className="modal-title">Create Account Node</h3>
-                <button onClick={() => setShowCreateModal(false)} className="btn btn-secondary btn-sm">Close</button>
-              </div>
-
-              <form onSubmit={handleCreateAccount}>
-                <div className="form-group">
-                  <label className="form-label">Account Code (IFRS Reference)</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={newCode}
-                    onChange={(e) => setNewCode(e.target.value)}
-                    placeholder="e.g. 1010"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Account Name</label>
-                  <input
-                    type="text"
-                    required
-                    className="form-control"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="e.g. Petty Cash"
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Account Type</label>
-                  <select
-                    className="form-control"
-                    value={newType}
-                    onChange={(e) => setNewType(e.target.value as AccountType)}
-                  >
-                    <option value={AccountType.ACCOUNT_TYPE_ASSET}>Asset</option>
-                    <option value={AccountType.ACCOUNT_TYPE_LIABILITY}>Liability</option>
-                    <option value={AccountType.ACCOUNT_TYPE_EQUITY}>Equity</option>
-                    <option value={AccountType.ACCOUNT_TYPE_REVENUE}>Revenue</option>
-                    <option value={AccountType.ACCOUNT_TYPE_EXPENSE}>Expense</option>
-                  </select>
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Parent Account (Optional)</label>
-                  <select
-                    className="form-control"
-                    value={newParentId}
-                    onChange={(e) => setNewParentId(e.target.value)}
-                  >
-                    <option value="">No Parent (Root)</option>
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        [{acc.code}] {acc.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: "100%" }}>
-                  {submitting ? "Saving..." : "Create Account"}
-                </button>
-              </form>
+        <Modal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          title="Create Account Node"
+        >
+          <form onSubmit={handleCreateAccount}>
+            <div className="form-group">
+              <label className="form-label">Account Code (IFRS Reference)</label>
+              <input
+                type="text"
+                required
+                className="form-control"
+                value={newCode}
+                onChange={(e) => setNewCode(e.target.value)}
+                placeholder="e.g. 1010"
+              />
             </div>
-          </div>
-        )}
+
+            <div className="form-group">
+              <label className="form-label">Account Name</label>
+              <input
+                type="text"
+                required
+                className="form-control"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. Petty Cash"
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Account Type</label>
+              <select
+                className="form-control"
+                value={newType}
+                onChange={(e) => setNewType(e.target.value as AccountType)}
+              >
+                <option value={AccountType.ACCOUNT_TYPE_ASSET}>Asset</option>
+                <option value={AccountType.ACCOUNT_TYPE_LIABILITY}>Liability</option>
+                <option value={AccountType.ACCOUNT_TYPE_EQUITY}>Equity</option>
+                <option value={AccountType.ACCOUNT_TYPE_REVENUE}>Revenue</option>
+                <option value={AccountType.ACCOUNT_TYPE_EXPENSE}>Expense</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Parent Account (Optional)</label>
+              <select
+                className="form-control"
+                value={newParentId}
+                onChange={(e) => setNewParentId(e.target.value)}
+              >
+                <option value="">No Parent (Root)</option>
+                {accounts.map((acc) => (
+                  <option key={acc.id} value={acc.id}>
+                    [{acc.code}] {acc.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: "100%" }}>
+              {submitting ? "Saving..." : "Create Account"}
+            </button>
+          </form>
+        </Modal>
       </div>
     </Layout>
   );

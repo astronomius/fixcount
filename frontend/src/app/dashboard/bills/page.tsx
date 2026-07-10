@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Layout from "@/components/Layout";
+import Modal from "@/components/Modal";
 import { apiRequest } from "@/lib/api";
 import { Account, Bill, BillLine, BillStatus } from "@/lib/types";
 
@@ -34,10 +35,11 @@ export default function BillsPage() {
     setLoading(true);
     setError("");
     try {
-      const billList = await apiRequest<Bill[]>("GET", "/api/v1/bills");
-      setBills(billList || []);
+      const billResp = await apiRequest<{ bills: Bill[] }>("GET", "/api/v1/bills");
+      setBills(billResp?.bills || []);
 
-      const accounts = await apiRequest<Account[]>("GET", "/api/v1/accounts");
+      const accResp = await apiRequest<{ accounts: Account[] }>("GET", "/api/v1/accounts");
+      const accounts = accResp?.accounts || [];
       // Filter expense/asset accounts (for bill purchases) and cash accounts
       setExpenseAccounts(accounts.filter(a => a.type === "ACCOUNT_TYPE_EXPENSE" || a.type === "ACCOUNT_TYPE_ASSET"));
       setCashAccounts(accounts.filter(a => a.type === "ACCOUNT_TYPE_ASSET"));
@@ -211,167 +213,161 @@ export default function BillsPage() {
         )}
 
         {/* Create Bill Modal */}
-        {showCreateModal && (
-          <div className="modal-overlay">
-            <div className="modal-container" style={{ maxWidth: "750px" }}>
-              <div className="modal-header">
-                <h3 className="modal-title">Record Vendor Bill</h3>
-                <button onClick={() => setShowCreateModal(false)} className="btn btn-secondary btn-sm">Close</button>
+        <Modal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          title="Record Vendor Bill"
+          style={{ maxWidth: "750px" }}
+        >
+          <form onSubmit={handleCreateBill}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
+              <div className="form-group">
+                <label className="form-label">Vendor ID / Name</label>
+                <input
+                  type="text"
+                  required
+                  className="form-control"
+                  value={vendorId}
+                  onChange={(e) => setVendorId(e.target.value)}
+                  placeholder="e.g. Vend-12"
+                />
               </div>
-
-              <form onSubmit={handleCreateBill}>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px" }}>
-                  <div className="form-group">
-                    <label className="form-label">Vendor ID / Name</label>
-                    <input
-                      type="text"
-                      required
-                      className="form-control"
-                      value={vendorId}
-                      onChange={(e) => setVendorId(e.target.value)}
-                      placeholder="e.g. Vend-12"
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Bill Date</label>
-                    <input
-                      type="date"
-                      required
-                      className="form-control"
-                      value={billDate}
-                      onChange={(e) => setBillDate(e.target.value)}
-                    />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Due Date</label>
-                    <input
-                      type="date"
-                      required
-                      className="form-control"
-                      value={dueDate}
-                      onChange={(e) => setDueDate(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div style={{ marginTop: "16px", marginBottom: "8px" }}>
-                  <span className="form-label">Line Items</span>
-                </div>
-
-                {lines.map((line, idx) => (
-                  <div key={idx} style={{ display: "grid", gridTemplateColumns: "2fr 2fr 1fr 1fr auto", gap: "10px", alignItems: "center", marginBottom: "10px" }}>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Description"
-                      className="form-control"
-                      value={line.description}
-                      onChange={(e) => handleLineChange(idx, "description", e.target.value)}
-                    />
-                    <select
-                      className="form-control"
-                      required
-                      value={line.accountId}
-                      onChange={(e) => handleLineChange(idx, "accountId", e.target.value)}
-                    >
-                      <option value="">Select Account</option>
-                      {expenseAccounts.map(acc => (
-                        <option key={acc.id} value={acc.id}>
-                          [{acc.code}] {acc.name}
-                        </option>
-                      ))}
-                    </select>
-                    <input
-                      type="number"
-                      required
-                      min="1"
-                      className="form-control"
-                      value={line.quantity}
-                      onChange={(e) => handleLineChange(idx, "quantity", e.target.value)}
-                    />
-                    <input
-                      type="number"
-                      required
-                      min="0"
-                      placeholder="Price"
-                      className="form-control"
-                      value={line.unitPrice.units}
-                      onChange={(e) => handleLineChange(idx, "unitPrice", e.target.value)}
-                    />
-                    <button type="button" onClick={() => handleRemoveLine(idx)} className="btn btn-danger btn-sm">
-                      X
-                    </button>
-                  </div>
-                ))}
-
-                <button type="button" onClick={handleAddLine} className="btn btn-secondary btn-sm" style={{ marginTop: "8px", marginBottom: "24px" }}>
-                  Add Line Item
-                </button>
-
-                <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: "100%" }}>
-                  {submitting ? "Recording Bill..." : "Record Bill"}
-                </button>
-              </form>
+              <div className="form-group">
+                <label className="form-label">Bill Date</label>
+                <input
+                  type="date"
+                  required
+                  className="form-control"
+                  value={billDate}
+                  onChange={(e) => setBillDate(e.target.value)}
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Due Date</label>
+                <input
+                  type="date"
+                  required
+                  className="form-control"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                />
+              </div>
             </div>
-          </div>
-        )}
+
+            <div style={{ marginTop: "16px", marginBottom: "8px" }}>
+              <span className="form-label">Line Items</span>
+            </div>
+
+            {lines.map((line, idx) => (
+              <div key={idx} style={{ display: "grid", gridTemplateColumns: "2fr 2fr 1fr 1fr auto", gap: "10px", alignItems: "center", marginBottom: "10px" }}>
+                <input
+                  type="text"
+                  required
+                  placeholder="Description"
+                  className="form-control"
+                  value={line.description}
+                  onChange={(e) => handleLineChange(idx, "description", e.target.value)}
+                />
+                <select
+                  className="form-control"
+                  required
+                  value={line.accountId}
+                  onChange={(e) => handleLineChange(idx, "accountId", e.target.value)}
+                >
+                  <option value="">Select Account</option>
+                  {expenseAccounts.map(acc => (
+                    <option key={acc.id} value={acc.id}>
+                      [{acc.code}] {acc.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="number"
+                  required
+                  min="1"
+                  className="form-control"
+                  value={line.quantity}
+                  onChange={(e) => handleLineChange(idx, "quantity", e.target.value)}
+                />
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  placeholder="Price"
+                  className="form-control"
+                  value={line.unitPrice.units}
+                  onChange={(e) => handleLineChange(idx, "unitPrice", e.target.value)}
+                />
+                <button type="button" onClick={() => handleRemoveLine(idx)} className="btn btn-danger btn-sm">
+                  X
+                </button>
+              </div>
+            ))}
+
+            <button type="button" onClick={handleAddLine} className="btn btn-secondary btn-sm" style={{ marginTop: "8px", marginBottom: "24px" }}>
+              Add Line Item
+            </button>
+
+            <button type="submit" disabled={submitting} className="btn btn-primary" style={{ width: "100%" }}>
+              {submitting ? "Recording Bill..." : "Record Bill"}
+            </button>
+          </form>
+        </Modal>
 
         {/* Payment Recording Modal */}
-        {showPayModal && selectedBill && (
-          <div className="modal-overlay">
-            <div className="modal-container">
-              <div className="modal-header">
-                <h3 className="modal-title">Record Bill Payment</h3>
-                <button onClick={() => setShowPayModal(false)} className="btn btn-secondary btn-sm">Close</button>
-              </div>
-
-              <form onSubmit={handlePayBill}>
-                <div className="form-group">
-                  <label className="form-label">Payment Amount (USD)</label>
-                  <input
-                    type="number"
-                    required
-                    className="form-control"
-                    value={payAmount}
-                    onChange={(e) => setPayAmount(e.target.value)}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Payment Date</label>
-                  <input
-                    type="date"
-                    required
-                    className="form-control"
-                    value={payDate}
-                    onChange={(e) => setPayDate(e.target.value)}
-                  />
-                </div>
-
-                <div className="form-group">
-                  <label className="form-label">Cash Asset Account</label>
-                  <select
-                    className="form-control"
-                    required
-                    value={cashAccountId}
-                    onChange={(e) => setCashAccountId(e.target.value)}
-                  >
-                    <option value="">Select Cash Account</option>
-                    {cashAccounts.map(acc => (
-                      <option key={acc.id} value={acc.id}>
-                        [{acc.code}] {acc.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <button type="submit" disabled={paying} className="btn btn-primary" style={{ width: "100%" }}>
-                  {paying ? "Paying Vendor..." : "Execute Payment"}
-                </button>
-              </form>
+        <Modal
+          isOpen={showPayModal}
+          onClose={() => {
+            setShowPayModal(false);
+            setSelectedBill(null);
+          }}
+          title="Record Bill Payment"
+        >
+          <form onSubmit={handlePayBill}>
+            <div className="form-group">
+              <label className="form-label">Payment Amount (USD)</label>
+              <input
+                type="number"
+                required
+                className="form-control"
+                value={payAmount}
+                onChange={(e) => setPayAmount(e.target.value)}
+              />
             </div>
-          </div>
-        )}
+
+            <div className="form-group">
+              <label className="form-label">Payment Date</label>
+              <input
+                type="date"
+                required
+                className="form-control"
+                value={payDate}
+                onChange={(e) => setPayDate(e.target.value)}
+              />
+            </div>
+
+            <div className="form-group">
+              <label className="form-label">Cash Asset Account</label>
+              <select
+                className="form-control"
+                required
+                value={cashAccountId}
+                onChange={(e) => setCashAccountId(e.target.value)}
+              >
+                <option value="">Select Cash Account</option>
+                {cashAccounts.map(acc => (
+                  <option key={acc.id} value={acc.id}>
+                    [{acc.code}] {acc.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button type="submit" disabled={paying} className="btn btn-primary" style={{ width: "100%" }}>
+              {paying ? "Paying Vendor..." : "Execute Payment"}
+            </button>
+          </form>
+        </Modal>
       </div>
     </Layout>
   );

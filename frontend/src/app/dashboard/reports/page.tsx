@@ -15,19 +15,24 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Response wrapper types from grpc-gateway (snake_case)
+  type TrialBalanceResponse = { trial_balance: TrialBalanceReport };
+  type BalanceSheetResponse = { balance_sheet: BalanceSheetReport };
+  type IncomeStatementResponse = { income_statement: IncomeStatementReport };
+
   async function loadReport(tab: TabType) {
     setLoading(true);
     setError("");
     try {
       if (tab === "tb") {
-        const data = await apiRequest<TrialBalanceReport>("GET", "/api/v1/reports/trial-balance");
-        setTrialBalance(data);
+        const resp = await apiRequest<TrialBalanceResponse>("GET", "/api/v1/reports/trial-balance");
+        setTrialBalance(resp.trial_balance);
       } else if (tab === "bs") {
-        const data = await apiRequest<BalanceSheetReport>("GET", "/api/v1/reports/balance-sheet");
-        setBalanceSheet(data);
+        const resp = await apiRequest<BalanceSheetResponse>("GET", "/api/v1/reports/balance-sheet");
+        setBalanceSheet(resp.balance_sheet);
       } else if (tab === "is") {
-        const data = await apiRequest<IncomeStatementReport>("GET", "/api/v1/reports/income-statement");
-        setIncomeStatement(data);
+        const resp = await apiRequest<IncomeStatementResponse>("GET", "/api/v1/reports/income-statement");
+        setIncomeStatement(resp.income_statement);
       }
     } catch (err: any) {
       setError(err.message || "Failed to retrieve report data from DuckDB.");

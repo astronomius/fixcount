@@ -50,60 +50,62 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="premium-card">
-      <h1 className="dashboard-title gradient-text">Create Account</h1>
-      <p className="dashboard-subtitle">Register your business and seed IFRS accounts</p>
+    <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+      <div className="premium-card">
+        <h1 className="dashboard-title gradient-text">Create Account</h1>
+        <p className="dashboard-subtitle">Register your business and seed IFRS accounts</p>
 
-      {error && <div className="alert-banner">{error}</div>}
+        {error && <div className="alert-banner">{error}</div>}
 
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label className="form-label">Email Address</label>
-          <input
-            type="email"
-            required
-            className="form-control"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@company.com"
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label className="form-label">Email Address</label>
+            <input
+              type="email"
+              required
+              className="form-control"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@company.com"
+            />
+          </div>
 
-        <div className="form-group">
-          <label className="form-label">Password</label>
-          <input
-            type="password"
-            required
-            className="form-control"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Min. 8 characters"
-          />
-        </div>
+          <div className="form-group">
+            <label className="form-label">Password</label>
+            <input
+              type="password"
+              required
+              className="form-control"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 8 characters"
+            />
+          </div>
 
-        <div className="form-group">
-          <label className="form-label">Company Name</label>
-          <input
-            type="text"
-            required
-            className="form-control"
-            value={orgName}
-            onChange={(e) => setOrgName(e.target.value)}
-            placeholder="Acme Corporation"
-          />
-        </div>
+          <div className="form-group">
+            <label className="form-label">Company Name</label>
+            <input
+              type="text"
+              required
+              className="form-control"
+              value={orgName}
+              onChange={(e) => setOrgName(e.target.value)}
+              placeholder="Acme Corporation"
+            />
+          </div>
 
-        <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: "100%" }}>
-          {loading ? "Seeding Account..." : "Register & Start"}
-        </button>
-      </form>
+          <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: "100%" }}>
+            {loading ? "Seeding Account..." : "Register & Start"}
+          </button>
+        </form>
 
-      <p style={{ marginTop: "20px", fontSize: "13px", color: "hsl(var(--text-muted))", textAlign: "center" }}>
-        Already registered?{" "}
-        <Link href="/login" style={{ color: "hsl(var(--color-accent))", fontWeight: "600", textDecoration: "none" }}>
-          Sign In
-        </Link>
-      </p>
+        <p style={{ marginTop: "20px", fontSize: "13px", color: "hsl(var(--text-muted))", textAlign: "center" }}>
+          Already registered?{" "}
+          <Link href="/login" style={{ color: "hsl(var(--color-accent))", fontWeight: "600", textDecoration: "none" }}>
+            Sign In
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

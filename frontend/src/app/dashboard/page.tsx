@@ -13,8 +13,8 @@ export default function DashboardOverview() {
   useEffect(() => {
     async function loadOverviewData() {
       try {
-        const accounts = await apiRequest<Account[]>("GET", "/api/v1/accounts");
-        setAccountsCount(accounts.length);
+        const accResp = await apiRequest<{ accounts: Account[] }>("GET", "/api/v1/accounts");
+        setAccountsCount((accResp?.accounts || []).length);
 
         const tb = await apiRequest<TrialBalanceReport>("GET", "/api/v1/reports/trial-balance");
         setTrialBalance(tb);
