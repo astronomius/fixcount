@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 
+	"github.com/google/uuid"
 	"github.com/mydungeon/self-accounting-microservices/backend-services/libs/authinterceptor"
 	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
 )
@@ -61,6 +62,9 @@ func NewPostgresAccountRepository(db *sql.DB) AccountRepository {
 func (r *PostgresAccountRepository) CreateAccount(ctx context.Context, account *pb.Account) (*pb.Account, error) {
 	if _, ok := authinterceptor.OrgIDFromContext(ctx); !ok {
 		ctx = authinterceptor.ContextWithOrgContext(ctx, &pb.OrgContext{OrgId: account.OrgId})
+	}
+	if account.Id == "" {
+		account.Id = uuid.New().String()
 	}
 	var parentID interface{}
 	if account.ParentId != "" {

@@ -13,7 +13,7 @@ service LedgerService {
   rpc CreateJournalEntry(CreateJournalEntryRequest) returns (CreateJournalEntryResponse) {
     option (google.api.http) = {
       post: "/api/v1/ledger/entries"
-      body: "entry"
+      body: "*"
     };
   }
 

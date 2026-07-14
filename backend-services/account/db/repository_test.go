@@ -349,3 +349,50 @@ func TestPostgresAccountRepository_RowsAffectedChecks(t *testing.T) {
 		t.Fatalf("expected sql.ErrNoRows on delete of non-existent account, got %v", err)
 	}
 }
+
+func TestPostgresAccountRepository_CreateAccount_AutoGenerateUUID(t *testing.T) {
+	connStr := os.Getenv("DATABASE_URL")
+	if connStr == "" {
+		connStr = "host=localhost port=5432 user=ledger_svc_user password=ledger_secure_password dbname=accounting_ledger sslmode=disable"
+	}
+
+	dbConn, err := sql.Open("postgres", connStr)
+	if err != nil {
+		t.Fatalf("failed to connect to database: %v", err)
+	}
+	defer dbConn.Close()
+
+	if err := dbConn.Ping(); err != nil {
+		t.Skipf("database is not available: %v. Skipping integration test.", err)
+	}
+
+	runMigrations(t, dbConn)
+
+	repo := NewPostgresAccountRepository(dbConn)
+	ctx := authinterceptor.ContextWithOrgContext(context.Background(), &pb.OrgContext{OrgId: "org-uuid-test"})
+
+	acc := &pb.Account{
+		OrgId: "org-uuid-test",
+		Code:  "1050",
+		Name:  "UUID Auto Generate Test Account",
+		Type:  pb.AccountType_ACCOUNT_TYPE_ASSET,
+	}
+
+	created, err := repo.CreateAccount(ctx, acc)
+	if err != nil {
+		t.Fatalf("failed to create account: %v", err)
+	}
+
+	if created.Id == "" {
+		t.Error("expected account ID to be auto-generated, got empty string")
+	}
+
+	// Double-check retrieving it works
+	retrieved, err := repo.GetAccount(ctx, "org-uuid-test", created.Id)
+	if err != nil {
+		t.Fatalf("failed to retrieve created account: %v", err)
+	}
+	if retrieved.Name != acc.Name {
+		t.Errorf("expected name %s, got %s", acc.Name, retrieved.Name)
+	}
+}

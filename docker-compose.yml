@@ -23,7 +23,16 @@ services:
     build:
       context: .
       target: auth-service
+      dockerfile: Dockerfile.dev
     container_name: auth_service
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
@@ -39,7 +48,16 @@ services:
     build:
       context: .
       target: account-service
+      dockerfile: Dockerfile.dev
     container_name: account_service
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
@@ -55,7 +73,16 @@ services:
     build:
       context: .
       target: ledger-service
+      dockerfile: Dockerfile.dev
     container_name: ledger_service
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
@@ -71,7 +98,16 @@ services:
     build:
       context: .
       target: invoice-service
+      dockerfile: Dockerfile.dev
     container_name: invoice_service
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
@@ -90,7 +126,16 @@ services:
     build:
       context: .
       target: expense-service
+      dockerfile: Dockerfile.dev
     container_name: expense_service
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
@@ -109,7 +154,16 @@ services:
     build:
       context: .
       target: reporting-service
+      dockerfile: Dockerfile.dev
     container_name: reporting_service
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       DATABASE_URL: postgres://ledger_svc_user:ledger_secure_password@postgres:5432/accounting_ledger?sslmode=disable
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
@@ -131,7 +185,16 @@ services:
     build:
       context: .
       target: api-gateway
+      dockerfile: Dockerfile.dev
     container_name: api_gateway
+    volumes:
+      # Mount the entire project directory
+      # This allows Air to see file changes in real-time
+      - .:/workspace
+
+      # Exclude the tmp directory from syncing
+      # This prevents conflicts with Air's build artifacts
+      - /workspace/tmp
     environment:
       JWT_SECRET: super-secure-jwt-signing-key-secret-change-me
       AUTH_SERVICE_ADDR: auth-service:50051
@@ -156,18 +219,18 @@ services:
       reporting-service:
         condition: service_started
 
-  frontend:
-    build:
-      context: ./frontend
-    container_name: self_accounting_frontend
-    environment:
-      - PORT=3000
-      - NEXT_PUBLIC_API_URL=http://localhost:8080
-    ports:
-      - "3000:3000"
-    depends_on:
-      api-gateway:
-        condition: service_started
+  # frontend:
+  #   build:
+  #     context: ./frontend
+  #   container_name: self_accounting_frontend
+  #   environment:
+  #     - PORT=3000
+  #     - NEXT_PUBLIC_API_URL=http://localhost:8080
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     api-gateway:
+  #       condition: service_started
 
 volumes:
   pgdata:

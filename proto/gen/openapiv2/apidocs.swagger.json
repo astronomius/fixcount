@@ -108,30 +108,13 @@
         },
         "parameters": [
           {
-            "name": "account",
+            "name": "body",
+            "description": "Request parameters for creating a new ledger account.",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/v1Account"
+              "$ref": "#/definitions/v1CreateAccountRequest"
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -199,51 +182,41 @@
             "type": "string"
           },
           {
-            "name": "account",
-            "description": "COA Node representation",
+            "name": "body",
             "in": "body",
             "required": true,
             "schema": {
               "type": "object",
               "properties": {
-                "orgId": {
-                  "type": "string"
+                "context": {
+                  "$ref": "#/definitions/v1OrgContext"
                 },
-                "code": {
-                  "type": "string",
-                  "title": "IFRS-based ledger code (e.g., \"1000\", \"2000\")"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "type": {
-                  "$ref": "#/definitions/v1AccountType"
-                },
-                "parentId": {
-                  "type": "string",
-                  "title": "Sub-account hierarchy"
+                "account": {
+                  "type": "object",
+                  "properties": {
+                    "orgId": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "IFRS-based ledger code (e.g., \"1000\", \"2000\")"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "$ref": "#/definitions/v1AccountType"
+                    },
+                    "parentId": {
+                      "type": "string",
+                      "title": "Sub-account hierarchy"
+                    }
+                  },
+                  "title": "COA Node representation"
                 }
               },
-              "title": "COA Node representation"
+              "description": "Request parameters for updating an existing ledger account."
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -556,30 +529,12 @@
         },
         "parameters": [
           {
-            "name": "bill",
+            "name": "body",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/v1Bill"
+              "$ref": "#/definitions/v1CreateBillRequest"
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -612,68 +567,58 @@
             "type": "string"
           },
           {
-            "name": "bill",
+            "name": "body",
             "in": "body",
             "required": true,
             "schema": {
               "type": "object",
               "properties": {
-                "orgId": {
-                  "type": "string"
+                "context": {
+                  "$ref": "#/definitions/v1OrgContext"
                 },
-                "vendorId": {
-                  "type": "string"
-                },
-                "amount": {
-                  "$ref": "#/definitions/v1Money",
-                  "title": "Sum of lines amount"
-                },
-                "status": {
-                  "$ref": "#/definitions/v1BillStatus"
-                },
-                "billDate": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "dueDate": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "lines": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "$ref": "#/definitions/v1BillLine"
+                "bill": {
+                  "type": "object",
+                  "properties": {
+                    "orgId": {
+                      "type": "string"
+                    },
+                    "vendorId": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "$ref": "#/definitions/v1Money",
+                      "title": "Sum of lines amount"
+                    },
+                    "status": {
+                      "$ref": "#/definitions/v1BillStatus"
+                    },
+                    "billDate": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "$ref": "#/definitions/v1BillLine"
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
                   }
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "updatedAt": {
-                  "type": "string",
-                  "format": "date-time"
                 }
               }
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -856,30 +801,12 @@
         },
         "parameters": [
           {
-            "name": "invoice",
+            "name": "body",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/v1Invoice"
+              "$ref": "#/definitions/v1CreateInvoiceRequest"
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -1014,68 +941,58 @@
             "type": "string"
           },
           {
-            "name": "invoice",
+            "name": "body",
             "in": "body",
             "required": true,
             "schema": {
               "type": "object",
               "properties": {
-                "orgId": {
-                  "type": "string"
+                "context": {
+                  "$ref": "#/definitions/v1OrgContext"
                 },
-                "customerId": {
-                  "type": "string"
-                },
-                "amount": {
-                  "$ref": "#/definitions/v1Money",
-                  "title": "Sum of lines amount"
-                },
-                "status": {
-                  "$ref": "#/definitions/v1InvoiceStatus"
-                },
-                "issueDate": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "dueDate": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "lines": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "$ref": "#/definitions/v1InvoiceLine"
+                "invoice": {
+                  "type": "object",
+                  "properties": {
+                    "orgId": {
+                      "type": "string"
+                    },
+                    "customerId": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "$ref": "#/definitions/v1Money",
+                      "title": "Sum of lines amount"
+                    },
+                    "status": {
+                      "$ref": "#/definitions/v1InvoiceStatus"
+                    },
+                    "issueDate": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "dueDate": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "lines": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "$ref": "#/definitions/v1InvoiceLine"
+                      }
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
                   }
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "updatedAt": {
-                  "type": "string",
-                  "format": "date-time"
                 }
               }
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -1160,30 +1077,13 @@
         },
         "parameters": [
           {
-            "name": "entry",
+            "name": "body",
+            "description": "Request parameters for creating a balanced journal entry.",
             "in": "body",
             "required": true,
             "schema": {
-              "$ref": "#/definitions/v1JournalEntry"
+              "$ref": "#/definitions/v1CreateJournalEntryRequest"
             }
-          },
-          {
-            "name": "context.orgId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.userId",
-            "in": "query",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "context.role",
-            "in": "query",
-            "required": false,
-            "type": "string"
           }
         ],
         "tags": [
@@ -1528,6 +1428,18 @@
       ],
       "default": "BILL_STATUS_UNSPECIFIED"
     },
+    "v1CreateAccountRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/v1OrgContext"
+        },
+        "account": {
+          "$ref": "#/definitions/v1Account"
+        }
+      },
+      "description": "Request parameters for creating a new ledger account."
+    },
     "v1CreateAccountResponse": {
       "type": "object",
       "properties": {
@@ -1537,11 +1449,33 @@
       },
       "description": "Response returned upon successful validation and creation of a ledger account."
     },
+    "v1CreateBillRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/v1OrgContext"
+        },
+        "bill": {
+          "$ref": "#/definitions/v1Bill"
+        }
+      }
+    },
     "v1CreateBillResponse": {
       "type": "object",
       "properties": {
         "bill": {
           "$ref": "#/definitions/v1Bill"
+        }
+      }
+    },
+    "v1CreateInvoiceRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/v1OrgContext"
+        },
+        "invoice": {
+          "$ref": "#/definitions/v1Invoice"
         }
       }
     },
@@ -1552,6 +1486,18 @@
           "$ref": "#/definitions/v1Invoice"
         }
       }
+    },
+    "v1CreateJournalEntryRequest": {
+      "type": "object",
+      "properties": {
+        "context": {
+          "$ref": "#/definitions/v1OrgContext"
+        },
+        "entry": {
+          "$ref": "#/definitions/v1JournalEntry"
+        }
+      },
+      "description": "Request parameters for creating a balanced journal entry."
     },
     "v1CreateJournalEntryResponse": {
       "type": "object",

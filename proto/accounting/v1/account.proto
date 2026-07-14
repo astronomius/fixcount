@@ -13,7 +13,7 @@ service AccountService {
   rpc CreateAccount(CreateAccountRequest) returns (CreateAccountResponse) {
     option (google.api.http) = {
       post: "/api/v1/accounts"
-      body: "account"
+      body: "*"
     };
   }
 
@@ -26,7 +26,7 @@ service AccountService {
   rpc UpdateAccount(UpdateAccountRequest) returns (UpdateAccountResponse) {
     option (google.api.http) = {
       put: "/api/v1/accounts/{account.id}"
-      body: "account"
+      body: "*"
     };
   }
 

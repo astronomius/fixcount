@@ -12,10 +12,9 @@ bin/
 *.prof
 *.out
 *.exe~
-# Ignore compiled binaries at root
-/self-accounting-microservices
-/ledger
-/account
+# Ignore main binary and dev logs for air
+main
+air.log
 
 
 # Node / Next.js

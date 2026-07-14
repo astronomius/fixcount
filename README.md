@@ -80,11 +80,12 @@ This monorepo layout isolates backend domains, shared logic, schemas, and the fr
 * Docker & Docker Compose
 
 ### 1. Build and Start the Entire Platform in Docker
-To launch the database and all 7 backend services concurrently inside a secure container network:
+To launch the database and all 7 backend services concurrently inside a secure container network with hot-reloading (via Air) and the Next.js frontend:
 ```bash
-docker compose up --build -d
+# Compile dev containers and launch Go services and Next.js frontend
+./scripts/start_dev.sh
 ```
-*Note: The PostgreSQL database container automatically mounts and executes `scripts/init.sql` on startup, running all required schemas and multi-tenant RLS policies.*
+*Note: The PostgreSQL database container automatically mounts and executes `scripts/init.sql` on startup, running all required schemas and multi-tenant RLS policies. The script mounts the workspace directory into the containers to allow Air to watch for Go source changes and hot-reload them dynamically.*
 
 ### 2. Run the E2E Multi-Tenant Seeder Program
 To programmatically register tenants, seed Charts of Accounts, record transactions, and run report calculations and security boundary checks:
@@ -100,6 +101,19 @@ Once the platform is running, open your web browser and navigate to:
 ---
 
 ## 🧪 Testing & Verification
+
+### Run API Endpoint Integration Tests
+We provide E2E integration test scripts to verify REST API endpoints for the main domain services:
+```bash
+# Test all Account Service REST endpoints
+./scripts/test_account_endpoints.sh
+
+# Test all Invoice Service REST endpoints
+./scripts/test_invoice_endpoints.sh
+
+# Test all Ledger Service REST endpoints (including SSE watch streaming)
+./scripts/test_ledger_endpoints.sh
+```
 
 ### Run the Weekly Verification Suites
 Each week has a dedicated verification shell script that executes formatting, linting, migration tests, and unit/integration test seams:

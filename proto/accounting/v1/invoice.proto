@@ -43,7 +43,7 @@ service InvoiceService {
   rpc CreateInvoice(CreateInvoiceRequest) returns (CreateInvoiceResponse) {
     option (google.api.http) = {
       post: "/api/v1/invoices"
-      body: "invoice"
+      body: "*"
     };
   }
   rpc GetInvoice(GetInvoiceRequest) returns (GetInvoiceResponse) {
@@ -52,7 +52,7 @@ service InvoiceService {
   rpc UpdateInvoice(UpdateInvoiceRequest) returns (UpdateInvoiceResponse) {
     option (google.api.http) = {
       put: "/api/v1/invoices/{invoice.id}"
-      body: "invoice"
+      body: "*"
     };
   }
   rpc PayInvoice(PayInvoiceRequest) returns (PayInvoiceResponse) {

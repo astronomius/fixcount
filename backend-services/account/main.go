@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 	"net"
 	"os"
@@ -68,7 +67,6 @@ func main() {
 	accountServer := server.NewAccountServer(repo, validator, seeder)
 	pb.RegisterAccountServiceServer(s, accountServer)
 
-	fmt.Println("Account Service running on port :50052")
 	if err := s.Serve(lis); err != nil {
 		log.Fatalf("failed to serve gRPC server: %v", err)
 	}

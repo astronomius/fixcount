@@ -1,0 +1,76 @@
+FROM golang:1.25-bookworm AS builder
+
+# Install build dependencies for go-duckdb (requires CGo)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+
+# Install Air
+RUN go install github.com/air-verse/air@latest
+
+# Copy workspace configuration and module files
+COPY go.work go.work.sum go.mod go.sum ./
+COPY backend-services/auth/go.mod backend-services/auth/
+COPY backend-services/account/go.mod backend-services/account/
+COPY backend-services/ledger/go.mod backend-services/ledger/
+COPY backend-services/invoice/go.mod backend-services/invoice/
+COPY backend-services/expense/go.mod backend-services/expense/
+COPY backend-services/reporting/go.mod backend-services/reporting/
+COPY backend-services/api-gateway/go.mod backend-services/api-gateway/
+COPY backend-services/libs/go.mod backend-services/libs/
+
+RUN go mod download
+
+# Copy source code
+COPY proto/ proto/
+COPY backend-services/libs/ backend-services/libs/
+COPY backend-services/auth/ backend-services/auth/
+COPY backend-services/account/ backend-services/account/
+COPY backend-services/ledger/ backend-services/ledger/
+COPY backend-services/invoice/ backend-services/invoice/
+COPY backend-services/expense/ backend-services/expense/
+COPY backend-services/reporting/ backend-services/reporting/
+COPY backend-services/api-gateway/ backend-services/api-gateway/
+
+# Copy Air configuration from all backend services
+COPY backend-services/auth/.air.toml ./backend-services/auth/
+COPY backend-services/account/.air.toml ./backend-services/account/
+COPY backend-services/ledger/.air.toml ./backend-services/ledger/
+COPY backend-services/invoice/.air.toml ./backend-services/invoice/
+COPY backend-services/expense/.air.toml ./backend-services/expense/
+COPY backend-services/reporting/.air.toml ./backend-services/reporting/
+COPY backend-services/api-gateway/.air.toml ./backend-services/api-gateway/
+
+ENV GO111MODULE=on
+
+FROM builder AS auth-service
+WORKDIR /workspace/backend-services/auth
+CMD ["air", "-c", ".air.toml"]
+
+FROM builder AS account-service
+WORKDIR /workspace/backend-services/account
+CMD ["air", "-c", ".air.toml"]
+
+FROM builder AS ledger-service
+WORKDIR /workspace/backend-services/ledger
+CMD ["air", "-c", ".air.toml"]
+
+FROM builder AS invoice-service
+WORKDIR /workspace/backend-services/invoice
+CMD ["air", "-c", ".air.toml"]
+
+FROM builder AS expense-service
+WORKDIR /workspace/backend-services/expense
+CMD ["air", "-c", ".air.toml"]
+
+FROM builder AS reporting-service
+WORKDIR /workspace/backend-services/reporting
+CMD ["air", "-c", ".air.toml"]
+
+FROM builder AS api-gateway
+WORKDIR /workspace/backend-services/api-gateway
+CMD ["air", "-c", ".air.toml"]

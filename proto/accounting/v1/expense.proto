@@ -43,7 +43,7 @@ service ExpenseService {
   rpc CreateBill(CreateBillRequest) returns (CreateBillResponse) {
     option (google.api.http) = {
       post: "/api/v1/bills"
-      body: "bill"
+      body: "*"
     };
   }
   rpc GetBill(GetBillRequest) returns (GetBillResponse) {
@@ -52,7 +52,7 @@ service ExpenseService {
   rpc UpdateBill(UpdateBillRequest) returns (UpdateBillResponse) {
     option (google.api.http) = {
       put: "/api/v1/bills/{bill.id}"
-      body: "bill"
+      body: "*"
     };
   }
   rpc PayBill(PayBillRequest) returns (PayBillResponse) {

@@ -10,8 +10,8 @@ import (
 )
 
 var (
-	ErrInvalidCodeFormat   = errors.New("account validation failed: code must contain only numeric characters")
-	ErrDuplicateCode       = errors.New("account validation failed: account code already exists in this organization")
+	ErrInvalidCodeFormat    = errors.New("account validation failed: code must contain only numeric characters")
+	ErrDuplicateCode        = errors.New("account validation failed: account code already exists in this organization")
 	ErrCircularDependency   = errors.New("account validation failed: circular parent-child relationship detected")
 	ErrParentTenantMismatch = errors.New("account validation failed: parent account belongs to a different organization")
 	ErrDeleteActiveChildren = errors.New("account validation failed: cannot delete account with active sub-accounts")
@@ -52,7 +52,8 @@ func (v *DefaultAccountValidator) ValidateCreate(ctx context.Context, orgCtx *pb
 		return errors.New("validation failed: organization ID is required")
 	}
 	if account.OrgId == "" {
-		return errors.New("validation failed: account organization ID is required")
+		account.OrgId = orgCtx.OrgId
+		// return errors.New("validation failed: account organization ID is required")
 	}
 
 	if orgCtx.OrgId != account.OrgId {
