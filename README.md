@@ -144,3 +144,9 @@ Each week has a dedicated verification shell script that executes formatting, li
 * [x] **Week 9**: Implement dashboard components in the Next.js frontend UI.
 * [x] **Week 10**: End-to-end integration and demonstration environment validation.
 
+## Next Plan
+- OCR
+- AI Features
+- Asset Storage for Manual Evidence
+- Print, Export, Import
+- Inventory Modules

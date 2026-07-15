@@ -5,8 +5,8 @@ tmp_dir = "tmp"
 [build]
   # Compile from the service's context directory
   cmd = "go build -o ./tmp/main ./main.go"
-  bin = "./tmp/main"
-  full_bin = "./tmp/main"
+  entrypoint = "./tmp/main"
+  
   include_ext = ["go", "tpl", "html", "tmpl", "toml"]
   exclude_dir = ["assets", "tmp", "vendor", "testdata"]
   delay = 1000
