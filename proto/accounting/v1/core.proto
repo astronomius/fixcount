@@ -4,7 +4,7 @@ package accounting.v1;
 
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+option go_package = "github.com/mydungeon/next-gen-erp/proto/accounting/v1;accountingv1";
 
 // Precise monetary type preventing float issues
 message Money {

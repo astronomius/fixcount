@@ -50,11 +50,11 @@ echo "✅ Backend services are healthy."
 # Give microservices a second to bind to ports
 sleep 3.0
 
-# 9. Start Next.js Frontend Dashboard (Port 3000)
-echo "--> Starting Next.js Frontend Dashboard (http://localhost:3000)..."
-cd frontend
-npm install
-npm run dev
+# # 9. Start Next.js Frontend Dashboard (Port 3000)
+# echo "--> Starting Next.js Frontend Dashboard (http://localhost:3000)..."
+# cd frontend
+# npm install
+# npm run dev
 
 # Wait for all background jobs to finish
 wait

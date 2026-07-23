@@ -11,12 +11,12 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	"github.com/mydungeon/self-accounting-microservices/backend-services/libs/authinterceptor"
-	rdb "github.com/mydungeon/self-accounting-microservices/backend-services/reporting/db"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/reporting/domain"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/reporting/server"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/reporting/worker"
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	"github.com/mydungeon/next-gen-erp/backend-services/libs/authinterceptor"
+	rdb "github.com/mydungeon/next-gen-erp/backend-services/reporting/db"
+	"github.com/mydungeon/next-gen-erp/backend-services/reporting/domain"
+	"github.com/mydungeon/next-gen-erp/backend-services/reporting/server"
+	"github.com/mydungeon/next-gen-erp/backend-services/reporting/worker"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 )
 
 func main() {

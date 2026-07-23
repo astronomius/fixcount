@@ -1,11 +1,11 @@
-module github.com/mydungeon/self-accounting-microservices/backend-services/auth
+module github.com/mydungeon/next-gen-erp/backend-services/auth
 
 go 1.25.1
 
 require (
 	github.com/golang-jwt/jwt/v5 v5.2.1
 	github.com/lib/pq v1.12.3
-	github.com/mydungeon/self-accounting-microservices v0.0.0
+	github.com/mydungeon/next-gen-erp v0.0.0
 	golang.org/x/crypto v0.50.0
 	google.golang.org/grpc v1.82.0
 )
@@ -19,6 +19,6 @@ require (
 )
 
 replace (
-	github.com/mydungeon/self-accounting-microservices => ../../
-	github.com/mydungeon/self-accounting-microservices/backend-services/libs => ../libs
+	github.com/mydungeon/next-gen-erp => ../../
+	github.com/mydungeon/next-gen-erp/backend-services/libs => ../libs
 )

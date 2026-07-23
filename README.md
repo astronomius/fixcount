@@ -1,4 +1,4 @@
-# Next-Gen Accounting Microservices Platform
+# Next-Gen ERP (Finance, Accounting, Inventory) Microservices Platform
 
 A high-performance, self-hostable, multi-tenant double-entry ledger platform built with Go gRPC microservices, Next.js frontend app router, and DuckDB real-time OLAP reporting databases.
 
@@ -145,8 +145,8 @@ Each week has a dedicated verification shell script that executes formatting, li
 * [x] **Week 10**: End-to-end integration and demonstration environment validation.
 
 ## Next Plan
-- OCR
-- AI Features
-- Asset Storage for Manual Evidence
-- Print, Export, Import
 - Inventory Modules
+- OCR
+- Agentic and AI Chat Features
+- Asset Storage for Evidence (Documents)
+- Print, Export, Import

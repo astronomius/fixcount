@@ -1,16 +1,16 @@
-module github.com/mydungeon/self-accounting-microservices/backend-services/reporting
+module github.com/mydungeon/next-gen-erp/backend-services/reporting
 
 go 1.25.1
 
 replace (
-	github.com/mydungeon/self-accounting-microservices => ../../
-	github.com/mydungeon/self-accounting-microservices/backend-services/libs => ../libs
+	github.com/mydungeon/next-gen-erp => ../../
+	github.com/mydungeon/next-gen-erp/backend-services/libs => ../libs
 )
 
 require (
 	github.com/marcboeker/go-duckdb v1.8.5
-	github.com/mydungeon/self-accounting-microservices v0.0.0
-	github.com/mydungeon/self-accounting-microservices/backend-services/libs v0.0.0-00010101000000-000000000000
+	github.com/mydungeon/next-gen-erp v0.0.0
+	github.com/mydungeon/next-gen-erp/backend-services/libs v0.0.0-00010101000000-000000000000
 	google.golang.org/grpc v1.82.0
 )
 

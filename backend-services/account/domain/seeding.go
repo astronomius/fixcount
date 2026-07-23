@@ -5,8 +5,8 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/account/db"
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	"github.com/mydungeon/next-gen-erp/backend-services/account/db"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 )
 
 // AccountSeeder manages tenant initialization with standard compliant IFRS structures.

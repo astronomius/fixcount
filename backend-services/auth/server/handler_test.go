@@ -14,13 +14,13 @@ import (
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/test/bufconn"
 
-	accountdb "github.com/mydungeon/self-accounting-microservices/backend-services/account/db"
-	accountdomain "github.com/mydungeon/self-accounting-microservices/backend-services/account/domain"
-	accountserver "github.com/mydungeon/self-accounting-microservices/backend-services/account/server"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/auth/db"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/auth/domain"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/libs/authinterceptor"
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	accountdb "github.com/mydungeon/next-gen-erp/backend-services/account/db"
+	accountdomain "github.com/mydungeon/next-gen-erp/backend-services/account/domain"
+	accountserver "github.com/mydungeon/next-gen-erp/backend-services/account/server"
+	"github.com/mydungeon/next-gen-erp/backend-services/auth/db"
+	"github.com/mydungeon/next-gen-erp/backend-services/auth/domain"
+	"github.com/mydungeon/next-gen-erp/backend-services/libs/authinterceptor"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 )
 
 func runMigrations(t *testing.T, dbConn *sql.DB) {

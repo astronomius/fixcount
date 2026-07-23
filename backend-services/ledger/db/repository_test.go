@@ -8,7 +8,7 @@ import (
 	"time"
 
 	_ "github.com/lib/pq"
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 

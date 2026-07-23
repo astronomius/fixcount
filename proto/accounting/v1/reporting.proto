@@ -6,7 +6,7 @@ import "accounting/v1/core.proto";
 import "google/api/annotations.proto";
 import "google/protobuf/timestamp.proto";
 
-option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+option go_package = "github.com/mydungeon/next-gen-erp/proto/accounting/v1;accountingv1";
 
 // Period definition for date-bounded report queries.
 message ReportPeriod {

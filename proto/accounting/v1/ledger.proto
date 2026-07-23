@@ -5,7 +5,7 @@ package accounting.v1;
 import "accounting/v1/core.proto";
 import "google/api/annotations.proto";
 
-option go_package = "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1;accountingv1";
+option go_package = "github.com/mydungeon/next-gen-erp/proto/accounting/v1;accountingv1";
 
 // Service responsible for double-entry ledger records and streaming updates.
 service LedgerService {

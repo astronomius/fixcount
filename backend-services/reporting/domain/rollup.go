@@ -5,7 +5,7 @@ import (
 	"sort"
 	"time"
 
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 )
 
 // TreeRollupEngine defines operations to perform recursive rollup aggregations.

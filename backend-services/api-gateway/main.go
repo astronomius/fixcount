@@ -13,7 +13,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 )
 
 func customHeaderMatcher(key string) (string, bool) {

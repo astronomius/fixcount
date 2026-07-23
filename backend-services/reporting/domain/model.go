@@ -1,7 +1,7 @@
 package domain
 
 import (
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 )
 
 // AccountBalance represents a flat balance aggregate extracted from the DuckDB store.

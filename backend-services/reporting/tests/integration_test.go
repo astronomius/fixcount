@@ -12,12 +12,12 @@ import (
 	"time"
 
 	duckdb "github.com/marcboeker/go-duckdb"
-	rdb "github.com/mydungeon/self-accounting-microservices/backend-services/reporting/db"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/reporting/domain"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/reporting/server"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/reporting/worker"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/libs/authinterceptor"
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	rdb "github.com/mydungeon/next-gen-erp/backend-services/reporting/db"
+	"github.com/mydungeon/next-gen-erp/backend-services/reporting/domain"
+	"github.com/mydungeon/next-gen-erp/backend-services/reporting/server"
+	"github.com/mydungeon/next-gen-erp/backend-services/reporting/worker"
+	"github.com/mydungeon/next-gen-erp/backend-services/libs/authinterceptor"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )

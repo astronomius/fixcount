@@ -1,4 +1,4 @@
-module github.com/mydungeon/self-accounting-microservices/backend-services/libs
+module github.com/mydungeon/next-gen-erp/backend-services/libs
 
 go 1.25.1
 
@@ -23,9 +23,9 @@ require (
 )
 
 require (
-	github.com/mydungeon/self-accounting-microservices v0.0.0
+	github.com/mydungeon/next-gen-erp v0.0.0
 	google.golang.org/grpc v1.82.0
 	google.golang.org/protobuf v1.36.11
 )
 
-replace github.com/mydungeon/self-accounting-microservices => ../../
+replace github.com/mydungeon/next-gen-erp => ../../

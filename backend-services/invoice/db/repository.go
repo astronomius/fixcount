@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/mydungeon/self-accounting-microservices/backend-services/libs/authinterceptor"
-	pb "github.com/mydungeon/self-accounting-microservices/proto/accounting/v1"
+	"github.com/mydungeon/next-gen-erp/backend-services/libs/authinterceptor"
+	pb "github.com/mydungeon/next-gen-erp/proto/accounting/v1"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 

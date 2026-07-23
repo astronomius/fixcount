@@ -1,10 +1,10 @@
-module github.com/mydungeon/self-accounting-microservices/backend-services/api-gateway
+module github.com/mydungeon/next-gen-erp/backend-services/api-gateway
 
 go 1.25.1
 
 require (
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.16.0
-	github.com/mydungeon/self-accounting-microservices v0.0.0
+	github.com/mydungeon/next-gen-erp v0.0.0
 	google.golang.org/grpc v1.82.0
 	google.golang.org/protobuf v1.36.11
 )
@@ -18,6 +18,6 @@ require (
 )
 
 replace (
-	github.com/mydungeon/self-accounting-microservices => ../../
-	github.com/mydungeon/self-accounting-microservices/backend-services/libs => ../libs
+	github.com/mydungeon/next-gen-erp => ../../
+	github.com/mydungeon/next-gen-erp/backend-services/libs => ../libs
 )
